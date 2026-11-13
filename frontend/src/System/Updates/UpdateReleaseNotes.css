@@ -1,0 +1,50 @@
+.container {
+  margin: 12px 0 18px;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.notes {
+  max-width: 100%;
+}
+
+.heading {
+  margin: 14px 0 6px;
+  font-weight: bold;
+  font-size: 1em;
+}
+
+.paragraph {
+  margin: 4px 0;
+  white-space: pre-wrap;
+}
+
+.bullet {
+  margin-bottom: 5px;
+  padding-left: 16px;
+  white-space: pre-wrap;
+}
+
+.blankLine {
+  height: 8px;
+}
+
+.toggle {
+  display: inline-block;
+  margin: 8px 0 0;
+  padding: 6px 2px;
+  border: 0;
+  background: none;
+  color: var(--linkColor);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--linkHoverColor);
+    text-decoration: underline;
+  }
+}

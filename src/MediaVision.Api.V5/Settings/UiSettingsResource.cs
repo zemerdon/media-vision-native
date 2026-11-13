@@ -1,0 +1,97 @@
+using MediaVision.Core.Configuration;
+using MediaVision.Http.REST;
+
+namespace MediaVision.Api.V5.Settings;
+
+public class UiSettingsResource : RestResource
+{
+    // Dates
+    public string? ShortDateFormat { get; set; }
+    public string? LongDateFormat { get; set; }
+    public string? TimeFormat { get; set; }
+    public string? TimeZone { get; set; }
+    public bool ShowRelativeDates { get; set; }
+
+    public bool EnableColorImpairedMode { get; set; }
+    public string? Theme { get; set; }
+    public int UiLanguage { get; set; }
+
+    // Global presentation preferences (never manager operational settings).
+    public string? LayoutDensity { get; set; }
+    public string? UiFontSize { get; set; }
+    public string? SidebarSpacing { get; set; }
+    public string SidebarSeriesHeadingFont { get; set; } = "inherit";
+    public string SidebarSeriesHeadingColor { get; set; } = "#c9dff7";
+    public string SidebarSeriesHeadingSize { get; set; } = "inherit";
+    public string SidebarMoviesHeadingFont { get; set; } = "inherit";
+    public string SidebarMoviesHeadingColor { get; set; } = "#c9dff7";
+    public string SidebarMoviesHeadingSize { get; set; } = "inherit";
+    public string SidebarSystemHeadingFont { get; set; } = "inherit";
+    public string SidebarSystemHeadingColor { get; set; } = "#c9dff7";
+    public string SidebarSystemHeadingSize { get; set; } = "inherit";
+    public bool ReduceMotion { get; set; }
+    public bool ShowTableBorders { get; set; }
+    public string CustomAppName { get; set; } = string.Empty;
+    public string HeaderPowerIconStyle { get; set; } = "neonGreen";
+    public int TableCellPadding { get; set; } = -1;
+    public int PageBodyPadding { get; set; } = -1;
+    public int MobilePagePadding { get; set; } = -1;
+    public int ControlHorizontalPadding { get; set; } = -1;
+    public int ToolbarHorizontalPadding { get; set; } = -1;
+    public int FooterPadding { get; set; } = -1;
+    public int FormRowSpacing { get; set; } = -1;
+    public int PosterGridGap { get; set; } = -1;
+    public int SidebarLinkVerticalPadding { get; set; } = -1;
+    public int SidebarChildVerticalPadding { get; set; } = -1;
+    public int SidebarGrandchildVerticalPadding { get; set; } = -1;
+    public int OptimizationActivityRows { get; set; } = 20;
+    public int OptimizationActivityHeight { get; set; } = 340;
+}
+
+public static class UiSettingsResourceMapper
+{
+    public static UiSettingsResource ToResource(IConfigFileProvider config, IConfigService model)
+    {
+        return new UiSettingsResource
+        {
+            ShortDateFormat = model.ShortDateFormat,
+            LongDateFormat = model.LongDateFormat,
+            TimeFormat = model.TimeFormat,
+            TimeZone = model.TimeZone,
+            ShowRelativeDates = model.ShowRelativeDates,
+
+            EnableColorImpairedMode = model.EnableColorImpairedMode,
+            Theme = config.Theme,
+            UiLanguage = model.UILanguage,
+            LayoutDensity = model.LayoutDensity,
+            UiFontSize = model.UiFontSize,
+            SidebarSpacing = model.SidebarSpacing,
+            SidebarSeriesHeadingFont = model.SidebarSeriesHeadingFont,
+            SidebarSeriesHeadingColor = model.SidebarSeriesHeadingColor,
+            SidebarSeriesHeadingSize = model.SidebarSeriesHeadingSize,
+            SidebarMoviesHeadingFont = model.SidebarMoviesHeadingFont,
+            SidebarMoviesHeadingColor = model.SidebarMoviesHeadingColor,
+            SidebarMoviesHeadingSize = model.SidebarMoviesHeadingSize,
+            SidebarSystemHeadingFont = model.SidebarSystemHeadingFont,
+            SidebarSystemHeadingColor = model.SidebarSystemHeadingColor,
+            SidebarSystemHeadingSize = model.SidebarSystemHeadingSize,
+            ReduceMotion = model.ReduceMotion,
+            ShowTableBorders = model.ShowTableBorders,
+            CustomAppName = model.CustomAppName,
+            HeaderPowerIconStyle = model.HeaderPowerIconStyle,
+            TableCellPadding = model.TableCellPadding,
+            PageBodyPadding = model.PageBodyPadding,
+            MobilePagePadding = model.MobilePagePadding,
+            ControlHorizontalPadding = model.ControlHorizontalPadding,
+            ToolbarHorizontalPadding = model.ToolbarHorizontalPadding,
+            FooterPadding = model.FooterPadding,
+            FormRowSpacing = model.FormRowSpacing,
+            PosterGridGap = model.PosterGridGap,
+            SidebarLinkVerticalPadding = model.SidebarLinkVerticalPadding,
+            SidebarChildVerticalPadding = model.SidebarChildVerticalPadding,
+            SidebarGrandchildVerticalPadding = model.SidebarGrandchildVerticalPadding,
+            OptimizationActivityRows = model.OptimizationActivityRows,
+            OptimizationActivityHeight = model.OptimizationActivityHeight
+        };
+    }
+}

@@ -1,0 +1,102 @@
+/* Only UI preferences, not operational Series/Movies settings. */
+.spacingIntroduction {
+  margin: 5px 0 16px;
+  line-height: 1.5;
+}
+
+.spacingGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 12px;
+}
+
+.brandReset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  margin-top: 10px;
+  padding: 9px 19px;
+  border: 1px solid var(--themeBlue);
+  border-radius: 5px;
+  background: linear-gradient(115deg, var(--themeAlternateBlue), var(--themeBlue));
+  box-shadow: 0 0 11px rgba(28, 155, 249, 0.22);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 140ms ease, box-shadow 140ms ease;
+}
+
+.brandReset:hover,
+.brandReset:focus-visible {
+  filter: brightness(1.13);
+  box-shadow: 0 0 15px rgba(28, 155, 249, 0.48);
+}
+
+.powerPreviewGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 10px;
+}
+
+.powerPreview {
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  min-width: 0;
+  border: 1px solid var(--borderColor);
+  border-radius: 5px;
+  gap: 8px;
+}
+
+.powerPreview span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebarHeadingGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.sidebarHeadingCard {
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid var(--borderColor);
+  border-radius: 5px;
+  background: var(--cardBackgroundColor);
+}
+
+.sidebarHeadingSample {
+  min-height: 40px;
+  margin-bottom: 10px;
+  font-size: 19px;
+  font-weight: 650;
+}
+
+.sidebarColorPicker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 11px;
+  cursor: pointer;
+}
+
+.sidebarColorPicker input {
+  width: 46px;
+  height: 32px;
+  border: 1px solid var(--inputBorderColor);
+  border-radius: 4px;
+  background: var(--cardBackgroundColor);
+  cursor: pointer;
+}
+
+@media (max-width: 1050px) {
+  .sidebarHeadingGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
