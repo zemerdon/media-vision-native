@@ -1,0 +1,53 @@
+.controls {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  margin-left: 8px;
+  vertical-align: middle;
+  gap: 3px;
+}
+
+.arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  width: 21px;
+  height: 23px;
+  border: 1px solid rgba(69, 208, 255, 0.75);
+  border-radius: 4px;
+  background: rgba(17, 45, 67, 0.86);
+  box-shadow: 0 0 4px rgba(41, 209, 255, 0.25);
+  color: #62dfff;
+  text-shadow: 0 0 5px rgba(64, 222, 255, 0.75);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    outline: none;
+    border-color: #8cf2ff;
+    background: rgba(25, 88, 117, 0.95);
+    box-shadow: 0 0 9px rgba(56, 219, 255, 0.75);
+    color: #fff;
+  }
+
+  &:disabled {
+    box-shadow: none;
+    text-shadow: none;
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+}
+
+/* The SVG viewBox centres the arrows exactly inside their button. */
+.arrow svg {
+  display: block;
+  flex: 0 0 16px;
+  margin: auto;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
