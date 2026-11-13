@@ -1,0 +1,99 @@
+.messageContainer {
+  display: flex;
+  margin-bottom: 20px;
+}
+
+.upToDateIcon {
+  color: #37bc9b;
+  font-size: 30px;
+}
+
+.message {
+  padding-left: 5px;
+  font-size: 18px;
+  line-height: 30px;
+}
+
+.loading {
+  composes: loading from '~Components/Loading/LoadingIndicator.css';
+
+  margin-top: 5px;
+  margin-left: auto;
+}
+
+.update {
+  margin-top: 20px;
+}
+
+.info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #e5e5e5;
+  row-gap: 6px;
+}
+
+.version {
+  font-size: 21px;
+}
+
+.space {
+  padding: 0 5px;
+}
+
+.date {
+  font-size: 16px;
+}
+
+.label {
+  composes: label from '~Components/Label.css';
+
+  margin-left: 10px;
+  font-size: 14px;
+}
+
+
+.changelogSection {
+  border-top: 1px solid var(--borderColor);
+  margin-top: 24px;
+  padding-top: 14px;
+}
+
+.changelogSection > summary {
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 10px 0;
+}
+
+.changelogSection > p {
+  opacity: 0.8;
+}
+
+.installControls {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  flex-direction: column;
+}
+
+.backupOption {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--textColor);
+  cursor: pointer;
+}
+
+.backupOption input {
+  accent-color: var(--themeColor, #5cc6ef);
+  width: 17px;
+  height: 17px;
+}
+
+.backupWarning {
+  color: var(--warningColor, #e4ac69);
+  font-size: 12px;
+}

@@ -1,0 +1,1050 @@
+import Series from 'Series/Series';
+
+export function parseSeriesImportFolder(folderName: string) {
+  const currentYear = new Date().getFullYear();
+  const years = [
+    ...folderName.matchAll(/(?:^|[\s._[(])((?:18|19|20)\d{2})(?=$|[\s._\])])/g),
+  ].reverse();
+  // Bare numeric titles such as 1883, 1899 and 1923 are not release years.
+  const match = years.find(
+    (year) =>
+      year.index !== undefined &&
+      year.index > 0 &&
+      Number(year[1]) <= currentYear + 2
+  );
+  const title =
+    match && match.index !== undefined
+      ? folderName.slice(0, match.index)
+      : folderName;
+  return {
+    term:
+      title
+        .replace(/[._]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .replace(/[-\s([]+$/g, '')
+        .trim() || folderName.trim(),
+    year: match ? Number(match[1]) : undefined,
+  };
+}
+
+// Provider serializers can represent a missing premiere year as 0 rather
+// than null. Neither 0 nor a future placeholder is evidence that a
+// competing production is outside the folder's release-year window.
+function isKnownPremiereYear(year?: number): year is number {
+  return (
+    Number.isInteger(year) &&
+    year! >= 1800 &&
+    year! <= new Date().getFullYear() + 2
+  );
+}
+
+function canonicalTitle(title: string) {
+  return title
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/&/g, ' and ')
+    .replace(/[^\p{L}\p{N}]+/gu, '')
+    .toLowerCase();
+}
+
+// Some providers append a disambiguating premiere year to the title.
+// Only remove it when the candidate actually supplies that labelled year.
+function candidateDisplayYear(series: Series) {
+  const match = series.title.match(/\s+[([]((?:18|19|20)\d{2})[)\]]\s*$/);
+  return match ? Number(match[1]) : undefined;
+}
+
+function candidateTitle(series: Series) {
+  const labelledYear = candidateDisplayYear(series);
+  return labelledYear
+    ? series.title.replace(/\s+[([]((?:18|19|20)\d{2})[)\]]\s*$/, '')
+    : series.title;
+}
+
+function conflictingImdbIds(series: readonly Series[]) {
+  return new Set(series.map((item) => item.imdbId).filter(Boolean)).size > 1;
+}
+
+/**
+ * A Season 08 folder rules out a production with a corroborated CURRENT
+ * Season 04 inventory, whether continuing or ended. No field / an invalid
+ * field means UNKNOWN, never zero or a confirmed short-run production.
+ *
+ * The lookup-only count must have been cross-checked by the Series backend
+ * against independent, matching-ID IMDb and TVDB season/episode inventories.
+ * Keep candidates in the manual picker for user correction; this check only
+ * excludes unsupported automatic identities.
+ */
+export function exceedsVerifiedSeriesSeasonCount(
+  candidate: Series,
+  observedSeasons: readonly number[]
+): boolean {
+  const count = candidate.lookupCorroboratedSeasonCount;
+
+  return (
+    Number.isInteger(count) &&
+    count! >= 1 &&
+    count! <= 99 &&
+    observedSeasons.some(
+      (number) =>
+        Number.isInteger(number) &&
+        number >= 1 &&
+        number <= 99 &&
+        number > count!
+    )
+  );
+}
+
+/**
+ * Remove only Series candidates whose individually corroborated CURRENT
+ * provider season capacity is below an observed physical season number.
+ *
+ * The API obtains this count by comparing IMDb and TVDB inventories for the
+ * SAME IMDb identity. An absent/unverified capacity is UNKNOWN: a short raw
+ * provider season list must NEVER be treated as a negative match.
+ *
+ * Import results and the manual dropdown must agree. If the same excluded
+ * IMDb identity appears in independent TVDB lookup results without its own
+ * capacity field, suppress that duplicate too; it is not a separate
+ * independently viable production. No cross-manager state is consulted.
+ *
+ * This is only an elimination veto. It never authorizes selecting a remaining
+ * candidate or converting metadata; those still require independent identity
+ * evidence and all original full-page/ambiguity safeguards.
+ */
+export function filterSeriesImportCandidatesByVerifiedSeasons<T extends Series>(
+  primaryCandidates: readonly T[],
+  independentCandidates: readonly T[],
+  observedSeasons: readonly number[]
+): {
+  primary: T[];
+  independent: T[];
+  excludedImdbIds: ReadonlySet<string>;
+} {
+  // Keep a consistent bound with the backend and the observed-folder parser.
+  // No observed evidence (including specials-only or untrusted mixed-title
+  // directories) must leave every candidate visible for manual review.
+  const observed = observedSeasons.filter(
+    (number) => Number.isInteger(number) && number >= 1 && number <= 99
+  );
+  const excludedImdbIds = new Set<string>();
+  if (!observed.length) {
+    return {
+      primary: [...primaryCandidates],
+      independent: [...independentCandidates],
+      excludedImdbIds,
+    };
+  }
+
+  const id = (candidate: T) => {
+    const value = candidate.imdbId?.trim().toLowerCase();
+    return value && /^tt\d{7,}$/.test(value) ? value : undefined;
+  };
+
+  // The only source allowed to propagate this veto to an unverified TVDB
+  // duplicate is a corroborated count on an IMDb-owned primary result.
+  for (const candidate of primaryCandidates) {
+    if (
+      candidate.metadataSource === 'imdb' &&
+      id(candidate) &&
+      exceedsVerifiedSeriesSeasonCount(candidate, observed)
+    ) {
+      excludedImdbIds.add(id(candidate)!);
+    }
+  }
+
+  const allowed = (candidate: T) =>
+    !(candidate.metadataSource === 'imdb' &&
+      exceedsVerifiedSeriesSeasonCount(candidate, observed)) &&
+    !(id(candidate) && excludedImdbIds.has(id(candidate)!));
+
+  return {
+    primary: primaryCandidates.filter(allowed),
+    independent: independentCandidates.filter(allowed),
+    excludedImdbIds,
+  };
+}
+
+/**
+ * Season directories are hints, not an inventory of all released seasons.
+ * Only distinguish competing identities when ALL competitors provide actual
+ * season metadata. A partial on-disk collection must never reject a candidate
+ * because the user happens to lack a season.
+ */
+export type SeriesImportMatchReason =
+  | 'unique_exact_title_year'
+  | 'unique_exact_title_adjacent_year'
+  | 'adjacent_year_requires_review'
+  | 'leading_article_conflict'
+  | 'conflicting_imdb_identities'
+  | 'unique_exact_title'
+  | 'unverified_no_year_identity'
+  | 'unique_season_evidence'
+  | 'no_candidates'
+  | 'no_normalized_title_candidate'
+  | 'year_mismatch'
+  | 'ambiguous_without_season_evidence'
+  | 'season_metadata_missing'
+  | 'verified_season_count_exceeded'
+  | 'season_evidence_no_coverage'
+  | 'season_evidence_still_ambiguous'
+  | 'incomplete_candidate_page'
+  | 'independent_identity_conflict'
+  | 'primary_same_title_year_identity_conflict'
+  | 'independent_identity_year_ambiguous'
+  | 'independent_identity_unverified'
+  | 'independent_identity_corroborated'
+  | 'single_imdb_documented_seasons'
+  | 'independent_identity_recovered'
+  | 'season_directory_year_conflict'
+  | 'season_directory_title_conflict';
+
+export interface SeriesImportMatchDiagnostic {
+  term: string;
+  folderYear?: number;
+  reason: SeriesImportMatchReason;
+  selected?: Series;
+  candidateCount: number;
+  normalizedTitleCandidateCount: number;
+  exactYearCandidateCount: number;
+  adjacentYearCandidateCount: number;
+  observedSeasons: number[];
+}
+
+type SeasonDecision = {
+  selected?: Series;
+  reason: SeriesImportMatchReason;
+};
+
+/**
+ * Preserve the same fail-closed choice logic used by Library Import while
+ * making its actual decision observable for read-only diagnostics.
+ */
+function resolveBySeasonEvidence(
+  candidates: readonly Series[],
+  observedSeasons: readonly number[] = []
+): SeasonDecision {
+  const observed = observedSeasons.filter(
+    (n) => Number.isInteger(n) && n > 0 && n <= 99
+  );
+
+  // Season 01 exists in virtually every production. It cannot distinguish
+  // a remake even if one external inventory lacks its first season.
+  if (candidates.length < 2 || !observed.some((number) => number > 1)) {
+    return { reason: 'ambiguous_without_season_evidence' };
+  }
+
+  // Missing candidate metadata is UNKNOWN, never negative evidence.
+  const available = candidates.map((series) =>
+    (series.seasons ?? [])
+      .map((season) => season.seasonNumber)
+      .filter((number) => Number.isInteger(number) && number > 0)
+  );
+
+  if (available.some((seasons) => seasons.length === 0)) {
+    return { reason: 'season_metadata_missing' };
+  }
+
+  // A raw provider season list is NOT independently corroborated
+  // evidence. Different IMDb identities may be excluded only by the
+  // separately cross-verified lookupCorroboratedSeasonCount above.
+  // Never derive an automatic remake identity from raw season arrays.
+  if (conflictingImdbIds(candidates)) {
+    return { reason: 'conflicting_imdb_identities' };
+  }
+
+  // A candidate may have more seasons than the local folder collection.
+  const covering = candidates.filter((_candidate, index) =>
+    observed.every((number) => available[index].includes(number))
+  );
+
+  if (covering.length === 1) {
+    return { selected: covering[0], reason: 'unique_season_evidence' };
+  }
+
+  return {
+    reason: covering.length
+      ? 'season_evidence_still_ambiguous'
+      : 'season_evidence_no_coverage',
+  };
+}
+
+export function diagnoseSeriesImportMatch(
+  folderName: string,
+  candidates: readonly Series[],
+  observedSeasons: readonly number[] = []
+): SeriesImportMatchDiagnostic {
+  const { term, year } = parseSeriesImportFolder(folderName);
+  const canonical = canonicalTitle(term);
+  // Never treat two titles without comparable letters or numbers as
+  // equal. Previous ASCII-only normalization collapsed unrelated Japanese,
+  // Korean, Cyrillic and other Unicode titles to the same empty key.
+  const matchingTitles = canonical
+    ? candidates.filter(
+        (series) => canonicalTitle(candidateTitle(series)) === canonical
+      )
+    : [];
+  // Process-of-elimination happens BEFORE the title/year tie breaker.
+  // Count is only eligible when the Series lookup produced verified
+  // season capacity; raw episode-season lists cannot exclude anyone.
+  const exactTitle = matchingTitles.filter(
+    (series) => !exceedsVerifiedSeriesSeasonCount(series, observedSeasons)
+  );
+  // A provider's title suffix may carry the correct broadcast year while
+  // its premiere-year field is adjacent, but distant contradictions are
+  // never enough for an automatic identity selection.
+  const exactYear = year
+    ? exactTitle.filter((series) => {
+        const labelledYear = candidateDisplayYear(series);
+
+        if (labelledYear && Math.abs(labelledYear - year) > 1) {
+          return false;
+        }
+
+        return (
+          series.year === year ||
+          (labelledYear === year &&
+            (!series.year || Math.abs(series.year - year) <= 1))
+        );
+      })
+    : [];
+  const adjacentYear = year
+    ? exactTitle.filter(
+        (series) =>
+          Number.isInteger(series.year) && Math.abs(series.year - year) === 1
+      )
+    : [];
+  const info = {
+    term,
+    folderYear: year,
+    candidateCount: candidates.length,
+    normalizedTitleCandidateCount: matchingTitles.length,
+    exactYearCandidateCount: exactYear.length,
+    adjacentYearCandidateCount: adjacentYear.length,
+    observedSeasons: [...observedSeasons],
+  };
+
+  if (!candidates.length) {
+    return { ...info, reason: 'no_candidates' };
+  }
+
+  if (!canonical) {
+    // Emoji-only and punctuation-only titles have no comparable identity
+    // key. Even two such titles with identical years are NOT equal.
+    return { ...info, reason: 'no_normalized_title_candidate' };
+  }
+
+  // On a saturated page, excluding a corroborated short-run identity
+  // must never CREATE an accepted match that was previously ambiguous.
+  // But it also must not revoke a previously confident ID merely
+  // because an irrelevant competing production was excluded.
+  const wouldNewlySelectFromCappedPage = (candidate: Series) => {
+    if (candidates.length < 20 || exactTitle.length === matchingTitles.length) {
+      return false;
+    }
+
+    const prior = diagnoseSeriesImportMatch(
+      folderName,
+      candidates.map((item) => ({
+        ...item,
+        lookupCorroboratedSeasonCount: undefined,
+      })),
+      observedSeasons
+    );
+
+    return (
+      !prior.selected ||
+      prior.selected.imdbId?.toLowerCase() !== candidate.imdbId?.toLowerCase()
+    );
+  };
+
+  if (!exactTitle.length) {
+    if (matchingTitles.length) {
+      return { ...info, reason: 'verified_season_count_exceeded' };
+    }
+
+    const withoutArticle = (value: string) =>
+      canonicalTitle(value.replace(/^the\s+/i, ''));
+    const potentiallyConflicting = candidates.some(
+      (series) =>
+        withoutArticle(candidateTitle(series)) === withoutArticle(term)
+    );
+    return {
+      ...info,
+      reason: potentiallyConflicting
+        ? 'leading_article_conflict'
+        : 'no_normalized_title_candidate',
+    };
+  }
+
+  if (year) {
+    if (exactYear.length === 1) {
+      if (wouldNewlySelectFromCappedPage(exactYear[0])) {
+        return { ...info, reason: 'incomplete_candidate_page' };
+      }
+
+      return {
+        ...info,
+        selected: exactYear[0],
+        reason: 'unique_exact_title_year',
+      };
+    }
+
+    if (exactYear.length > 1) {
+      // Raw season arrays cannot adjudicate competing IMDb IDs.
+      // Only independent cross-verified capacity filtering above may
+      // eliminate a different identity automatically.
+      const season = resolveBySeasonEvidence(exactYear, observedSeasons);
+
+      // A full provider result page can omit another same-title
+      // production. Season evidence from a truncated search universe
+      // cannot safely establish a unique identity.
+      if (season.selected && candidates.length >= 20) {
+        return { ...info, reason: 'incomplete_candidate_page' };
+      }
+
+      if (season.selected) {
+        return { ...info, ...season };
+      }
+
+      return {
+        ...info,
+        reason: conflictingImdbIds(exactYear)
+          ? 'conflicting_imdb_identities'
+          : season.reason,
+      };
+    }
+
+    // A year mismatch is not repaired by matching seasons. Even
+    // multiple adjacent-year candidates must stay for manual review:
+    // a unique season number cannot turn 2023 into a 2022 premiere.
+    return {
+      ...info,
+      reason: adjacentYear.length
+        ? 'adjacent_year_requires_review'
+        : 'year_mismatch',
+    };
+  }
+
+  if (exactTitle.length === 1) {
+    if (wouldNewlySelectFromCappedPage(exactTitle[0])) {
+      return { ...info, reason: 'incomplete_candidate_page' };
+    }
+
+    return { ...info, selected: exactTitle[0], reason: 'unique_exact_title' };
+  }
+
+  // Competing IMDb IDs require manual review unless an independently
+  // corroborated lookup season count excluded the wrong candidate above.
+  const season = resolveBySeasonEvidence(exactTitle, observedSeasons);
+
+  if (season.selected) {
+    return candidates.length >= 20
+      ? { ...info, reason: 'incomplete_candidate_page' }
+      : { ...info, ...season };
+  }
+
+  if (conflictingImdbIds(exactTitle)) {
+    return { ...info, reason: 'conflicting_imdb_identities' };
+  }
+
+  return { ...info, ...season };
+}
+
+export function findConfidentSeriesImportMatch(
+  folderName: string,
+  candidates: readonly Series[],
+  observedSeasons: readonly number[] = []
+): Series | undefined {
+  return diagnoseSeriesImportMatch(folderName, candidates, observedSeasons)
+    .selected;
+}
+
+/**
+ * Independent Series-only TVDB evidence may verify an IMDb-owned selection.
+ * Never derive an unknown premiere year from another provider or accept a
+ * secondary-only candidate that the configured primary source did not return.
+ * A title without a folder year cannot safely disambiguate two remakes.
+ */
+function diagnoseVerifiedSeriesImportMatchRaw(
+  folderName: string,
+  primaryCandidates: readonly Series[],
+  tvdbCandidates: readonly Series[],
+  observedSeasons: readonly number[] = []
+): SeriesImportMatchDiagnostic {
+  const primary = diagnoseSeriesImportMatch(
+    folderName,
+    primaryCandidates,
+    observedSeasons
+  );
+
+  // Independent matching must use POSITIVE evidence, not a raw number of
+  // search hits. For a dated folder with documented full season
+  // coverage by the single exact-year/title IMDb Series, do not withhold
+  // that otherwise high-confidence match just because a secondary *title
+  // search* yielded no same-ID record. An explicit same-title competing ID
+  // (including unknown year) still vetoes. This never invents a year, uses
+  // only the configured Series primary provider, and requires a complete
+  // non-truncated search response.
+  const strongDocumentedSingleIdentity = (() => {
+    const chosen = primary.selected;
+    const validId = /^tt\d{7,}$/i;
+    if (
+      !chosen ||
+      primary.reason !== 'unique_exact_title_year' ||
+      !primary.folderYear ||
+      !validId.test(chosen.imdbId ?? '') ||
+      chosen.metadataSource !== 'imdb' ||
+      chosen.year !== primary.folderYear ||
+      primaryCandidates.length >= 20 ||
+      tvdbCandidates.length >= 20 ||
+      primary.exactYearCandidateCount !== 1
+    ) {
+      return false;
+    }
+
+    const sameTitlePlausibleRivals = primaryCandidates.some((candidate) =>
+      candidate !== chosen &&
+      canonicalTitle(candidateTitle(candidate)) ===
+        canonicalTitle(candidateTitle(chosen)) &&
+      (!isKnownPremiereYear(candidate.year) ||
+        candidate.year === primary.folderYear ||
+        candidateDisplayYear(candidate) === primary.folderYear));
+    if (sameTitlePlausibleRivals) {
+      return false;
+    }
+
+    const observed = [...new Set(observedSeasons.filter((number) =>
+      Number.isInteger(number) && number > 0 && number <= 99))];
+    const documented = new Set((chosen.seasons ?? [])
+      .map((season) => season.seasonNumber)
+      .filter((number) => Number.isInteger(number) &&
+        number > 0 && number <= 99));
+
+    // A one-season title cannot be verified by an S01 folder alone, but
+    // exact physical year + exact IMDb title + a SINGLE indexed IMDb
+    // identity whose documented inventory itself consists only of S01
+    // is positive evidence for a limited series / documentary. No guessed
+    // years, saturated pages or different primary identities are admitted.
+    // For longer-running titles retain the previous multi-season threshold.
+    const count = chosen.lookupCorroboratedSeasonCount;
+    const limitedSingleSeason =
+      primaryCandidates.length === 1 &&
+      observed.length === 1 &&
+      observed[0] === 1 &&
+      documented.size === 1 &&
+      documented.has(1) &&
+      (!Number.isInteger(count) || count === 1);
+    const independentlyVerifiedCapacity =
+      Number.isInteger(count) && count! >= Math.max(2, ...observed) &&
+      count! <= 99;
+    const multiSeasonEvidence =
+      observed.length >= (independentlyVerifiedCapacity ? 2 : 3) &&
+      observed.some((number) => number > 1);
+    // An exact title and year alone cannot prove a truncated or stale
+    // provider search has no rival. Require concrete documented physical
+    // season evidence, as well as a unique exact-year parent identity.
+    // S00 specials do not count toward this evidence.
+    if ((!limitedSingleSeason && !multiSeasonEvidence) ||
+        !observed.every((number) => documented.has(number))) {
+      return false;
+    }
+
+    const comparableTitle = canonicalTitle(candidateTitle(chosen));
+    if (
+      !comparableTitle ||
+      comparableTitle !== canonicalTitle(primary.term)
+    ) {
+      return false;
+    }
+
+    // Provider-unavailable is not proof of a competing title, but a
+    // plausible same-name alternate TVDB identity always requires review,
+    // including a TVDB candidate whose IMDb ID or year is unknown.
+    const relevantSecondary = tvdbCandidates.filter((candidate) =>
+      canonicalTitle(candidateTitle(candidate)) === comparableTitle);
+    return !relevantSecondary.some((candidate) => {
+      const sameImdb = validId.test(candidate.imdbId ?? '') &&
+        candidate.imdbId!.toLowerCase() === chosen.imdbId!.toLowerCase();
+      const labelledYear = candidateDisplayYear(candidate);
+      // A different, clearly earlier/later production is not a rival
+      // for an explicitly dated folder. But the SAME IMDb ID with a
+      // contradictory TVDB release year is a data conflict, not corroboration.
+      const clearlyDifferentProduction = !sameImdb &&
+        isKnownPremiereYear(candidate.year) &&
+        candidate.year !== primary.folderYear &&
+        labelledYear !== primary.folderYear;
+      if (clearlyDifferentProduction) {
+        return false;
+      }
+
+      return !sameImdb ||
+        (isKnownPremiereYear(candidate.year) &&
+          Math.abs(candidate.year - primary.folderYear!) > 1) ||
+        (labelledYear != null &&
+          Math.abs(labelledYear - primary.folderYear!) > 1) ||
+        (labelledYear != null && isKnownPremiereYear(candidate.year) &&
+          Math.abs(labelledYear - candidate.year) > 1);
+    });
+  })();
+
+  // The primary list might be a truncated page. A lone no-year hit may
+  // likewise hide a remake. Neither is independently safe just because its
+  // title happens to be unique in the returned list.
+  const needsCorroboration =
+    !!primary.selected &&
+    (primaryCandidates.length >= 20 ||
+      (!primary.folderYear && primary.reason === 'unique_exact_title'));
+  const unverifiedReason: SeriesImportMatchReason =
+    primaryCandidates.length >= 20
+      ? 'incomplete_candidate_page'
+      : 'unverified_no_year_identity';
+  const withholdUnverified = (): SeriesImportMatchDiagnostic => ({
+    ...primary,
+    selected: undefined,
+    reason: unverifiedReason,
+  });
+
+  if (!tvdbCandidates.length) {
+    if (!primary.selected) {
+      return primary;
+    }
+
+    if (strongDocumentedSingleIdentity) {
+      return { ...primary, reason: 'single_imdb_documented_seasons' };
+    }
+
+    if (needsCorroboration) {
+      return withholdUnverified();
+    }
+
+    return {
+      ...primary,
+      selected: undefined,
+      reason: 'independent_identity_unverified',
+    };
+  }
+
+  // Verification must really cross providers. If the configured primary
+  // source has already fallen back to TVDB, a second TVDB request is NOT
+  // independent evidence of an IMDb identity.
+  const primaryIsImdb =
+    primaryCandidates.length > 0 &&
+    primaryCandidates.every((candidate) => candidate.metadataSource === 'imdb');
+  const validId = (id?: string) => /^tt\d{7,}$/i.test(id ?? '');
+  const supportedBySeasonCount = (candidate: Series) =>
+    !exceedsVerifiedSeriesSeasonCount(candidate, observedSeasons) &&
+    // A TVDB candidate can be ruled out only if the matching IMDb
+    // identity in the primary result had an independently corroborated
+    // capacity. Do not infer counts for a secondary-only candidate.
+    !primaryCandidates.some(
+      (known) =>
+        validId(candidate.imdbId) &&
+        validId(known.imdbId) &&
+        candidate.imdbId!.toLowerCase() === known.imdbId!.toLowerCase() &&
+        exceedsVerifiedSeriesSeasonCount(known, observedSeasons)
+    );
+  const allIndependent = primaryIsImdb
+    ? tvdbCandidates.filter((candidate) => candidate.metadataSource === 'tvdb')
+    : [];
+  const independent = allIndependent.filter(supportedBySeasonCount);
+
+  const alt = diagnoseSeriesImportMatch(
+    folderName,
+    independent,
+    observedSeasons
+  );
+  // Removing a known short-run candidate must not make a saturated
+  // search response appear complete: the provider may have omitted
+  // other viable productions on its capped page.
+  const independentlySelected =
+    allIndependent.length >= 20 && independent.length !== allIndependent.length
+      ? undefined
+      : alt.selected;
+  const independentId = independentlySelected?.imdbId;
+  const primaryId = primary.selected?.imdbId;
+  const expectedTitle = canonicalTitle(primary.term);
+
+  // An independent TVDB hit for one IMDb ID does NOT eliminate a different
+  // production that the primary IMDb search already returned with the same
+  // comparable title AND exact trusted physical folder year. In particular,
+  // the recovery path must not choose TVDB's preferred result when the
+  // primary IMDb search itself has multiple plausible identity IDs.
+  // Season metadata omitted by a provider is not negative rival evidence.
+  const hasPrimarySameTitleYearRival = (imdbId?: string) =>
+    validId(imdbId) &&
+    primary.folderYear != null &&
+    primaryCandidates.some(
+      (candidate) =>
+        candidate.metadataSource === 'imdb' &&
+        validId(candidate.imdbId) &&
+        candidate.imdbId!.toLowerCase() !== imdbId!.toLowerCase() &&
+        supportedBySeasonCount(candidate) &&
+        canonicalTitle(candidateTitle(candidate)) === expectedTitle &&
+        isKnownPremiereYear(candidate.year) &&
+        candidate.year === primary.folderYear
+    );
+
+  // A cross-provider identity confirmation must agree on ID *and* title
+  // and on the known physical folder year. A secondary candidate that has
+  // no year is not independent corroboration of a dated library folder.
+  const corroborates = (imdbId?: string) =>
+    validId(imdbId) &&
+    independent.some(
+      (candidate) =>
+        validId(candidate.imdbId) &&
+        candidate.imdbId!.toLowerCase() === imdbId!.toLowerCase() &&
+        canonicalTitle(candidateTitle(candidate)) === expectedTitle &&
+        // TVDB's disambiguating title-year label must not contradict its
+        // supplied premiere year or the observed folder year.
+        (candidateDisplayYear(candidate) == null ||
+          (Number.isInteger(candidate.year) &&
+            Math.abs(candidate.year - candidateDisplayYear(candidate)!) <=
+              1)) &&
+        (primary.folderYear == null ||
+          (Number.isInteger(candidate.year) &&
+            Math.abs(candidate.year - primary.folderYear) <= 1 &&
+            (candidateDisplayYear(candidate) == null ||
+              Math.abs(candidateDisplayYear(candidate)! - primary.folderYear) <=
+                1)))
+    );
+
+  // A plausible same-title TVDB entity with a different IMDb identity
+  // (or one whose IMDb identity is unknown) cannot be silently discarded
+  // just because one result has an exact premiere year. A TVDB record
+  // lacking an IMDb ID is a duplicate only when its own provider ID is
+  // known to be the selected production's provider ID.
+  // No-year identities retain the existing full-season-inventory safeguards.
+  const hasUnexcludedYearRival = (imdbId?: string) => {
+    const selectedTvdbIds = new Set(
+      independent
+        .filter(
+          (candidate) =>
+            validId(imdbId) &&
+            validId(candidate.imdbId) &&
+            candidate.imdbId!.toLowerCase() === imdbId!.toLowerCase() &&
+            Number.isInteger(candidate.tvdbId) &&
+            candidate.tvdbId > 0
+        )
+        .map((candidate) => candidate.tvdbId)
+    );
+
+    return independent.some((candidate) => {
+      if (canonicalTitle(candidateTitle(candidate)) !== expectedTitle) {
+        return false;
+      }
+
+      // Unknown premiere year cannot exclude a competitor.
+      // A distant structured premiere year excludes a competing identity
+      // only if an explicit year in the candidate title does not contradict
+      // it. Conflicting provider fields are UNKNOWN, not proof that a
+      // nearby-year remake is impossible.
+      const labelledYear = candidateDisplayYear(candidate);
+      const coherentYear =
+        labelledYear == null ||
+        (isKnownPremiereYear(candidate.year) &&
+          Math.abs(candidate.year - labelledYear) <= 1);
+
+      if (
+        primary.folderYear != null &&
+        isKnownPremiereYear(candidate.year) &&
+        Math.abs(candidate.year - primary.folderYear) > 1 &&
+        coherentYear
+      ) {
+        return false;
+      }
+
+      if (validId(candidate.imdbId)) {
+        // With no folder year, known-ID rivals are handled by the
+        // existing full-season-inventory conflict gate above. Unknown
+        // IMDb IDs cannot use that escape hatch.
+        return (
+          primary.folderYear != null &&
+          candidate.imdbId!.toLowerCase() !== imdbId?.toLowerCase()
+        );
+      }
+
+      return !candidate.tvdbId || !selectedTvdbIds.has(candidate.tvdbId);
+    });
+  };
+
+  if (primary.selected) {
+    if (hasPrimarySameTitleYearRival(primary.selected.imdbId)) {
+      return {
+        ...primary,
+        selected: undefined,
+        reason: 'primary_same_title_year_identity_conflict',
+      };
+    }
+
+    // Every exact independent title/year identity must be considered, not
+    // just the first result or a provider's preferred selection. A second
+    // viable IMDb ID cannot be ignored merely because one other ID agrees.
+    const compatible = independent.filter(
+      (candidate) =>
+        validId(candidate.imdbId) &&
+        diagnoseSeriesImportMatch(folderName, [candidate], observedSeasons)
+          .selected === candidate
+    );
+    const competing = compatible.filter(
+      (candidate) =>
+        !validId(primaryId) ||
+        candidate.imdbId!.toLowerCase() !== primaryId!.toLowerCase()
+    );
+    // Distinct season evidence may exclude known, fully inventoried IMDb
+    // identities. It cannot exclude a NEW TVDB identity omitted from the
+    // primary search, whose seasons were never enumerated.
+    const accountedForBySeasons =
+      primary.reason === 'unique_season_evidence' &&
+      competing.every((candidate) =>
+        primaryCandidates.some(
+          (known) =>
+            validId(known.imdbId) &&
+            known.imdbId!.toLowerCase() === candidate.imdbId!.toLowerCase() &&
+            canonicalTitle(candidateTitle(known)) ===
+              canonicalTitle(primary.term) &&
+            (known.seasons?.length ?? 0) > 0
+        )
+      );
+
+    if (competing.length && !accountedForBySeasons) {
+      return {
+        ...primary,
+        selected: undefined,
+        reason: 'independent_identity_conflict',
+      };
+    }
+
+    if (hasUnexcludedYearRival(primaryId)) {
+      return {
+        ...primary,
+        selected: undefined,
+        reason: 'independent_identity_year_ambiguous',
+      };
+    }
+
+    if (!corroborates(primaryId)) {
+      // The secondary search might return irrelevant titles or a
+      // same-identity record without a usable year. Strong exact
+      // title/year + full local season coverage is still enough when
+      // no same-title competing identity has been observed.
+      if (strongDocumentedSingleIdentity &&
+          !hasUnexcludedYearRival(primaryId)) {
+        return { ...primary, reason: 'single_imdb_documented_seasons' };
+      }
+
+      if (needsCorroboration) {
+        return withholdUnverified();
+      }
+
+      return {
+        ...primary,
+        selected: undefined,
+        reason: 'independent_identity_unverified',
+      };
+    }
+
+    if (validId(primaryId) && validId(independentId)) {
+      if (primaryId!.toLowerCase() !== independentId!.toLowerCase()) {
+        return {
+          ...primary,
+          selected: undefined,
+          reason: 'independent_identity_conflict',
+        };
+      }
+
+      return { ...primary, reason: 'independent_identity_corroborated' };
+    }
+
+    if (needsCorroboration) {
+      // A matching IMDb identity from TVDB is sufficient to verify a
+      // saturated page / no-year unique hit ONLY if no viable alternate
+      // identity remains. This never invents a secondary-only candidate.
+      return validId(primaryId) &&
+        compatible.some(
+          (candidate) =>
+            candidate.imdbId!.toLowerCase() === primaryId!.toLowerCase()
+        ) &&
+        !competing.length
+        ? { ...primary, reason: 'independent_identity_corroborated' }
+        : withholdUnverified();
+    }
+
+    return primary;
+  }
+
+  // Never infer the missing release year of a remake from TVDB.
+  if (
+    !primary.folderYear ||
+    !validId(independentId) ||
+    independentlySelected?.metadataSource !== 'tvdb'
+  ) {
+    return primary;
+  }
+
+  const matching = primaryCandidates.filter(
+    (candidate) =>
+      candidate.metadataSource === 'imdb' &&
+      supportedBySeasonCount(candidate) &&
+      validId(candidate.imdbId) &&
+      candidate.imdbId!.toLowerCase() === independentId!.toLowerCase()
+  );
+
+  if (
+    matching.length !== 1 ||
+    diagnoseSeriesImportMatch(folderName, matching, observedSeasons)
+      .selected !== matching[0]
+  ) {
+    return primary;
+  }
+
+  if (hasPrimarySameTitleYearRival(matching[0].imdbId)) {
+    return {
+      ...primary,
+      selected: undefined,
+      reason: 'primary_same_title_year_identity_conflict',
+    };
+  }
+
+  if (hasUnexcludedYearRival(matching[0].imdbId)) {
+    return {
+      ...primary,
+      selected: undefined,
+      reason: 'independent_identity_year_ambiguous',
+    };
+  }
+
+  if (!corroborates(matching[0].imdbId)) {
+    return {
+      ...primary,
+      selected: undefined,
+      reason: 'independent_identity_unverified',
+    };
+  }
+
+  return {
+    ...primary,
+    selected: matching[0],
+    reason: 'independent_identity_recovered',
+  };
+}
+
+/**
+ * Verify that season-based elimination cannot turn a capped provider page
+ * into false confidence. Re-evaluate once WITHOUT the lookup-only count:
+ * unchanged previously accepted identities are retained, but no new
+ * automatic identity can emerge solely because unknown missing pages
+ * might contain further title/year rivals.
+ */
+export function diagnoseVerifiedSeriesImportMatch(
+  folderName: string,
+  primaryCandidates: readonly Series[],
+  tvdbCandidates: readonly Series[],
+  observedSeasons: readonly number[] = []
+): SeriesImportMatchDiagnostic {
+  const current = diagnoseVerifiedSeriesImportMatchRaw(
+    folderName,
+    primaryCandidates,
+    tvdbCandidates,
+    observedSeasons
+  );
+
+  if (
+    !current.selected ||
+    (primaryCandidates.length < 20 && tvdbCandidates.length < 20) ||
+    ![...primaryCandidates, ...tvdbCandidates].some((candidate) =>
+      exceedsVerifiedSeriesSeasonCount(candidate, observedSeasons)
+    )
+  ) {
+    return current;
+  }
+
+  const stripCount = (candidate: Series): Series => ({
+    ...candidate,
+    lookupCorroboratedSeasonCount: undefined,
+  });
+  const prior = diagnoseVerifiedSeriesImportMatchRaw(
+    folderName,
+    primaryCandidates.map(stripCount),
+    tvdbCandidates.map(stripCount),
+    observedSeasons
+  );
+
+  return prior.selected?.imdbId?.toLowerCase() ===
+    current.selected.imdbId?.toLowerCase()
+    ? current
+    : {
+        ...current,
+        selected: undefined,
+        reason: 'incomplete_candidate_page',
+      };
+}
+
+// Series-only physical directory metadata. This does not add or rename
+// a directory: it uses a verified year as a virtual matching constraint.
+// The primary lookup term remains the original Series title.
+export interface SeriesSeasonFolderEvidence {
+  seasonFolderYear?: number | null;
+  seasonFolderYearConflict?: boolean;
+  seasonFolderTitleConflict?: boolean;
+}
+
+export function diagnoseVerifiedSeriesImportMatchWithSeasonEvidence(
+  folderName: string,
+  primaryCandidates: readonly Series[],
+  tvdbCandidates: readonly Series[],
+  observedSeasons: readonly number[] = [],
+  evidence: SeriesSeasonFolderEvidence = {}
+): SeriesImportMatchDiagnostic {
+  const parent = parseSeriesImportFolder(folderName);
+  const nestedYear = evidence.seasonFolderYear;
+  const badTitle = evidence.seasonFolderTitleConflict === true;
+  const badYears =
+    evidence.seasonFolderYearConflict === true ||
+    (nestedYear != null &&
+      Number.isInteger(nestedYear) &&
+      parent.year != null &&
+      parent.year !== nestedYear);
+
+  // Never silently fall back to the original filename-only auto-match
+  // when physical season directory labels contradict one another.
+  if (badTitle || badYears) {
+    const untrusted = diagnoseVerifiedSeriesImportMatch(
+      folderName,
+      primaryCandidates,
+      tvdbCandidates,
+      observedSeasons
+    );
+    return {
+      ...untrusted,
+      selected: undefined,
+      reason: badTitle
+        ? 'season_directory_title_conflict'
+        : 'season_directory_year_conflict',
+    };
+  }
+
+  // A null/invalid/absent nested year supplies no new evidence.
+  // Do not use a year from an external metadata provider as a substitute.
+  if (
+    nestedYear == null ||
+    !Number.isInteger(nestedYear) ||
+    nestedYear < 1800 ||
+    nestedYear > new Date().getFullYear() + 2 ||
+    parent.year != null
+  ) {
+    return diagnoseVerifiedSeriesImportMatch(
+      folderName,
+      primaryCandidates,
+      tvdbCandidates,
+      observedSeasons
+    );
+  }
+
+  return diagnoseVerifiedSeriesImportMatch(
+    `${folderName} (${nestedYear})`,
+    primaryCandidates,
+    tvdbCandidates,
+    observedSeasons
+  );
+}
