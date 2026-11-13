@@ -1,0 +1,51 @@
+.explanation {
+  margin-top: 0;
+  color: var(--helpTextColor);
+}
+
+.controls {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.input {
+  display: flex;
+  flex: 1 1 140px;
+  flex-direction: column;
+  gap: 5px;
+
+  max-width: 230px;
+}
+
+.result {
+  margin: 18px 0;
+  padding: 12px;
+  border: 1px solid var(--borderColor);
+  border-radius: 4px;
+}
+
+.tableContainer {
+  overflow: auto;
+  max-height: 440px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--borderColor);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  background: var(--pageBackgroundColor);
+}

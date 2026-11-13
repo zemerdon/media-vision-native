@@ -1,0 +1,94 @@
+/* Shared presentation preferences for Series, Movies and the app shell. */
+:root {
+  --mv-ui-body-font-size: 14px;
+  --mv-table-cell-padding: 8px;
+  --mv-page-body-padding: 16px;
+  --mv-page-mobile-padding: 10px;
+  --mv-control-height: 35px;
+  --mv-control-horizontal-padding: 16px;
+  /* Allow the icon and a two-line toolbar label to fit without clipping. */
+  --mv-toolbar-height: 64px;
+  --mv-toolbar-horizontal-padding: 20px;
+  --mv-footer-padding: 20px;
+  --mv-form-row-spacing: 20px;
+  --mv-poster-grid-gap: 20px;
+  --mv-table-border-width: 1px;
+  --mv-sidebar-link-vertical-padding: 7px;
+  --mv-sidebar-child-vertical-padding: 6px;
+  --mv-sidebar-grandchild-vertical-padding: 5px;
+  --mv-sidebar-link-height: 32px;
+  --mv-sidebar-child-height: 30px;
+  --mv-sidebar-grandchild-height: 28px;
+  --mv-sidebar-font-size: 13px;
+}
+
+:root[data-mv-density='compact'] {
+  --mv-table-cell-padding: 5px;
+  --mv-page-body-padding: 12px;
+  --mv-page-mobile-padding: 8px;
+  --mv-control-height: 31px;
+  --mv-control-horizontal-padding: 10px;
+  --mv-toolbar-height: 60px;
+  --mv-toolbar-horizontal-padding: 14px;
+  --mv-footer-padding: 14px;
+  --mv-form-row-spacing: 14px;
+  --mv-poster-grid-gap: 12px;
+}
+
+:root[data-mv-density='ultraCompact'] {
+  --mv-table-cell-padding: 3px;
+  --mv-page-body-padding: 8px;
+  --mv-page-mobile-padding: 6px;
+  --mv-control-height: 28px;
+  --mv-control-horizontal-padding: 8px;
+  --mv-toolbar-height: 60px;
+  --mv-toolbar-horizontal-padding: 10px;
+  --mv-footer-padding: 10px;
+  --mv-form-row-spacing: 10px;
+  --mv-poster-grid-gap: 6px;
+}
+
+:root[data-mv-font-size='small'] {
+  --mv-ui-body-font-size: 13px;
+  --mv-sidebar-font-size: 12px;
+}
+
+:root[data-mv-font-size='large'] {
+  --mv-ui-body-font-size: 16px;
+  --mv-sidebar-font-size: 15px;
+}
+
+:root[data-mv-sidebar-spacing='compact'] {
+  --mv-sidebar-link-vertical-padding: 4px;
+  --mv-sidebar-child-vertical-padding: 3px;
+  --mv-sidebar-grandchild-vertical-padding: 3px;
+  --mv-sidebar-link-height: 28px;
+  --mv-sidebar-child-height: 26px;
+  --mv-sidebar-grandchild-height: 25px;
+}
+
+:root[data-mv-table-borders='hidden'] {
+  --mv-table-border-width: 0px;
+}
+
+:root[data-mv-reduce-motion='true'] *,
+:root[data-mv-reduce-motion='true'] *::before,
+:root[data-mv-reduce-motion='true'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+  transition-duration: 0.01ms !important;
+}
+
+@media only screen and (max-width: 768px) {
+  :root {
+    --mv-poster-grid-gap: 10px;
+    /* Never shrink touch targets in phone layouts. */
+    --mv-control-height: 40px;
+    /* Preserve a legible two-line toolbar label on narrow touch screens. */
+    --mv-toolbar-height: 68px;
+    --mv-sidebar-link-height: 42px;
+    --mv-sidebar-child-height: 40px;
+    --mv-sidebar-grandchild-height: 40px;
+  }
+}

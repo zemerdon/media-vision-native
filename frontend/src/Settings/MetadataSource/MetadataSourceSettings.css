@@ -1,0 +1,119 @@
+.providers {
+  display: grid;
+  gap: 20px;
+}
+
+.panel {
+  margin-left: auto;
+  margin-right: auto;
+  padding: 20px;
+  width: 100%;
+  max-width: 850px;
+  border: 1px solid var(--borderColor);
+  border-radius: 6px;
+  background: var(--cardCenterBackgroundColor);
+  color: var(--textColor);
+}
+
+.heading {
+  margin: 0 0 10px;
+  color: var(--themeBlue);
+  font-weight: 500;
+  font-size: 22px;
+}
+
+.explanation {
+  margin: 0 0 18px;
+  line-height: 1.5;
+}
+
+.fields {
+  display: grid;
+  gap: 15px;
+}
+
+.field {
+  display: grid;
+  gap: 7px;
+
+  font-weight: 500;
+}
+
+.field input,
+.field select {
+  padding: 7px 10px;
+  min-height: 36px;
+  width: 100%;
+  border: 1px solid var(--inputBorderColor);
+  border-radius: 4px;
+  background: var(--inputBackgroundColor);
+  color: var(--textColor);
+}
+
+.field input:focus,
+.field select:focus {
+  outline: 2px solid var(--inputFocusBorderColor);
+  outline-offset: 1px;
+  border-color: var(--inputFocusBorderColor);
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  min-height: 30px;
+}
+
+.checkbox input {
+  width: 17px;
+  height: 17px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.actions button {
+  padding: 7px 13px;
+  min-height: 36px;
+  border: 1px solid var(--primaryBorderColor);
+  border-radius: 4px;
+  background: var(--primaryBackgroundColor);
+  color: var(--white);
+  cursor: pointer;
+}
+
+.actions button:hover:not(:disabled) {
+  background: var(--primaryHoverBackgroundColor);
+}
+
+.actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.note {
+  color: var(--helpTextColor);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.notice,
+.error {
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: var(--defaultBackgroundColor);
+}
+
+.error {
+  color: var(--dangerColor);
+}
+
+@media only screen and (max-width: 700px) {
+  .panel {
+    padding: 14px;
+  }
+}
