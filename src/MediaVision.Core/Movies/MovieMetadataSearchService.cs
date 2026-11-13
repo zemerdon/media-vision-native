@@ -1,0 +1,192 @@
+using System.Collections.Generic;
+using System.Linq;
+using MediaVision.Core.MetadataSource;
+using MediaVision.Core.MetadataSource.Imdb;
+using MediaVision.Core.MetadataSource.Tmdb;
+using MediaVision.Core.Parser;
+using NLog;
+
+namespace MediaVision.Core.Movies
+{
+    public interface IMovieMetadataSearchService
+    {
+        List<Movie> Search(string term, int? year = null, int limit = 20);
+
+        // Verification-only TMDB evidence. Never replaces configured Movies
+        // lookup ownership or initiates an import.
+        List<Movie> SearchIndependentTmdb(string term, int? year = null, int limit = 20) =>
+            new List<Movie>();
+    }
+
+    // Lookup-only metadata: does not add fields to the persisted Movie model.
+    public class MovieSearchCandidate : Movie
+    {
+        public List<string> PreviewActors { get; set; } = new List<string>();
+        public MovieMetadataSource LookupSource { get; set; }
+    }
+
+    public class MovieMetadataSearchService : IMovieMetadataSearchService
+    {
+        private static readonly string[] MovieTitleTypes =
+        {
+            "movie",
+            "tvMovie",
+            "video",
+            "short",
+            "tvShort",
+            "tvSpecial"
+        };
+
+        private readonly IMovieImdbMetadataLookup _imdbLookup;
+        private readonly ITmdbMovieMetadataLookup _tmdbLookup;
+        private readonly Logger _logger;
+        private readonly IMovieMetadataPreferencesService _preferences;
+
+        public MovieMetadataSearchService(
+            IMovieImdbMetadataLookup imdbLookup,
+            ITmdbMovieMetadataLookup tmdbLookup,
+            IMovieMetadataPreferencesService preferences,
+            Logger logger)
+        {
+            _imdbLookup = imdbLookup;
+            _tmdbLookup = tmdbLookup;
+            _logger = logger;
+            _preferences = preferences;
+        }
+
+        public List<Movie> SearchIndependentTmdb(string term, int? year = null, int limit = 20)
+        {
+            if (string.IsNullOrWhiteSpace(term) ||
+                (_preferences.Get() ?? new MovieMetadataPreferences()) is not { PrimarySource: MovieMetadataSource.Imdb, TmdbEnabled: true })
+            {
+                return new List<Movie>();
+            }
+
+            // No IMDb/Series fallback and no write. IDs remain IMDb-owned.
+            return _tmdbLookup.Search(term.Trim(), year, limit)
+                .Where(movie => Parser.Parser.NormalizeImdbId(movie.ImdbId) != null)
+                .Select(MapTmdbTitle)
+                .Cast<Movie>()
+                .ToList();
+        }
+
+        public List<Movie> Search(string term, int? year = null, int limit = 20)
+        {
+            if (string.IsNullOrWhiteSpace(term))
+            {
+                return new List<Movie>();
+            }
+
+            var trimmedTerm = term.Trim();
+
+            // An explicitly contradictory folder year is a definitive miss,
+            // not an IMDb outage. Do not fall through to a slow remote TMDB
+            // request that could return the wrong remake or a network error.
+            var folderYearMatch = System.Text.RegularExpressions.Regex.Match(
+                trimmedTerm,
+                @"^.+\s+\((?<year>(?:18|19|20)\d{2})\)$");
+            if (year.HasValue &&
+                folderYearMatch.Success &&
+                int.TryParse(folderYearMatch.Groups["year"].Value, out var folderYear) &&
+                folderYear != year.Value)
+            {
+                return new List<Movie>();
+            }
+
+            // Only the Movie manager's settings choose provider precedence.
+            // Empty results may try the enabled secondary source as before.
+            var preferences = _preferences.Get() ?? new MovieMetadataPreferences();
+            var order = preferences.GetLookupOrder();
+            for (var index = 0; index < order.Count; index++)
+            {
+                var source = order[index];
+                var hasFallback = index + 1 < order.Count;
+                try
+                {
+                    var candidates = source == MovieMetadataSource.Imdb
+                        ? _imdbLookup.SearchTitles(trimmedTerm, year, MovieTitleTypes, limit)
+                            .Select(MapImdbTitle)
+                            .Cast<Movie>()
+                            .ToList()
+                        : _tmdbLookup.Search(trimmedTerm, year, limit)
+                            .Where(movie => Parser.Parser.NormalizeImdbId(movie.ImdbId) != null)
+                            .Select(MapTmdbTitle)
+                            .Cast<Movie>()
+                            .ToList();
+
+                    if (candidates.Count > 0 || !hasFallback)
+                    {
+                        return candidates;
+                    }
+                }
+                catch (ImdbMetadataServiceException ex) when (
+                    source == MovieMetadataSource.Imdb && hasFallback)
+                {
+                    _logger.Warn(ex, "Private IMDb Movie title lookup unavailable; attempting enabled TMDB fallback");
+                }
+                catch (TmdbMetadataServiceException) when (
+                    source == MovieMetadataSource.Tmdb && hasFallback)
+                {
+                    _logger.Debug("Movie TMDB title service unavailable; attempting enabled IMDb fallback");
+                }
+            }
+
+            return new List<Movie>();
+        }
+
+        // The TMDB search result retains the required IMDb-owned Movie
+        // identity, but records the ACTUAL lookup provider for Diagnostics.
+        // Do not misrepresent a TMDB fallback as an IMDb lookup.
+        private static MovieSearchCandidate MapTmdbTitle(Movie candidate)
+        {
+            return new MovieSearchCandidate
+            {
+                LookupSource = MovieMetadataSource.Tmdb,
+                MetadataSource = MovieMetadataSource.Imdb,
+                ImdbId = Parser.Parser.NormalizeImdbId(candidate.ImdbId),
+                TmdbId = candidate.TmdbId,
+                Title = candidate.Title,
+                OriginalTitle = candidate.OriginalTitle,
+                CleanTitle = candidate.CleanTitle,
+                SortTitle = candidate.SortTitle,
+                Year = candidate.Year,
+                Runtime = candidate.Runtime,
+                Overview = candidate.Overview,
+                Studio = candidate.Studio,
+                OriginalLanguage = candidate.OriginalLanguage,
+                Genres = candidate.Genres,
+                Images = candidate.Images,
+                Keywords = candidate.Keywords,
+                InCinemas = candidate.InCinemas,
+                PhysicalRelease = candidate.PhysicalRelease,
+                DigitalRelease = candidate.DigitalRelease
+            };
+        }
+
+        private static Movie MapImdbTitle(ImdbTitleEntry title)
+        {
+            return new MovieSearchCandidate
+            {
+                LookupSource = MovieMetadataSource.Imdb,
+                PreviewActors = title.Actors ?? new List<string>(),
+                ImdbRating = title.Rating,
+                ImdbId = ImdbTsvReader.FormatTconst(title.Tconst),
+                MetadataSource = MovieMetadataSource.Imdb,
+                Title = title.PrimaryTitle,
+                OriginalTitle = title.OriginalTitle,
+                CleanTitle = title.PrimaryTitle?.CleanMovieTitle(),
+                SortTitle = title.PrimaryTitle,
+                Year = title.StartYear,
+                Runtime = title.RuntimeMinutes,
+                Genres = title.Genres ?? new List<string>()
+            };
+        }
+
+        private static Movie PromoteToImdbOwned(Movie movie)
+        {
+            movie.ImdbId = Parser.Parser.NormalizeImdbId(movie.ImdbId);
+            movie.MetadataSource = MovieMetadataSource.Imdb;
+            return movie;
+        }
+    }
+}
