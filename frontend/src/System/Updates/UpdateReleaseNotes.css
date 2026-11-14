@@ -1,0 +1,16 @@
+/* Switch Vision-style brief, dense release change bullets. */
+.container {
+  margin: 5px 0 7px;
+  overflow-wrap: anywhere;
+}
+
+.notes {
+  padding-left: 17px;
+  margin: 3px 0;
+  line-height: 1.35;
+  list-style: disc;
+}
+
+.notes li {
+  margin: 2px 0;
+}
