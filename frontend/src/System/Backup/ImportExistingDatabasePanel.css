@@ -1,0 +1,54 @@
+.panel {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  flex-direction: column;
+  margin-bottom: 14px;
+  padding: 15px 18px;
+  border: 1px solid var(--themeColor, #2eaeec);
+  border-radius: 6px;
+  background: var(--cardBackgroundColor, #172438);
+  box-shadow: 0 0 8px rgba(38, 180, 250, .28);
+  gap: 12px;
+}
+.copy { width: 100%; min-width: 0; }
+/* Shared Sonarr/Radarr import actions: centre the button independently
+   of the card's copy height and the adjacent reconciliation card. */
+.actionRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  margin-top: auto;
+  width: 100%;
+  min-width: 0;
+}
+.copy h2 { margin: 0 0 8px; color: var(--themeColor, #42c4fa); font-size: 19px; }
+.copy p { margin: 5px 0; line-height: 1.45; color: var(--helpTextColor); }
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  margin-inline: auto;
+  text-align: center;
+  text-decoration: none;
+  min-width: 235px;
+  padding: 10px 17px;
+  border: 1px solid #5bd5ff;
+  border-radius: 5px;
+  background: #176ca9;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 0 11px rgba(30, 192, 252, .42);
+}
+.action:hover,.action:focus-visible {
+  outline: 2px solid #65d5ff;
+  outline-offset: 2px;
+  box-shadow: 0 0 19px rgba(34, 215, 255, .7);
+}
+
+@media (max-width: 550px) {
+  .action { width: 100%; min-width: 0; }
+}
