@@ -1,0 +1,200 @@
+.item {
+  border-left: 2px solid transparent;
+  color: var(--sidebarColor);
+  transition: border-color 150ms ease-in-out;
+}
+
+.isActiveItem {
+  border-left-color: var(--themeAlternateBlue);
+}
+
+.link {
+  display: block;
+  box-sizing: border-box;
+  padding: var(--mv-sidebar-link-vertical-padding) 13px;
+  min-height: var(--mv-sidebar-link-height);
+  color: var(--sidebarColor);
+  font-size: var(--mv-sidebar-font-size);
+  line-height: 18px;
+  transition: background-color 150ms ease, color 150ms ease;
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--sidebarActiveBackgroundColor);
+    color: var(--themeBlue);
+    text-decoration: none;
+  }
+}
+
+.childLink {
+  composes: link;
+
+  padding: var(--mv-sidebar-child-vertical-padding) 12px var(--mv-sidebar-child-vertical-padding) 25px;
+  min-height: var(--mv-sidebar-child-height);
+}
+
+.grandchildLink {
+  composes: link;
+
+  padding: var(--mv-sidebar-grandchild-vertical-padding) 10px var(--mv-sidebar-grandchild-vertical-padding) 39px;
+  min-height: var(--mv-sidebar-grandchild-height);
+  font-size: 12px;
+}
+
+.isActiveLink {
+  background-color: var(--sidebarActiveBackgroundColor);
+  color: var(--themeAlternateBlue);
+}
+
+.isActiveParentLink {
+  background-color: var(--sidebarActiveBackgroundColor);
+}
+
+.iconContainer {
+  display: inline-block;
+  margin-right: 6px;
+  width: 16px;
+  text-align: center;
+}
+
+.status {
+  float: right;
+  margin-left: 5px;
+}
+
+.title {
+  display: inline-flex;
+  align-items: center;
+}
+
+.collapseIndicator {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  font-size: 0.85em;
+  transition: transform 180ms ease-in-out;
+
+  &::after {
+    display: block;
+    box-sizing: border-box;
+    width: 8px;
+    height: 8px;
+    border-right: 1.5px solid #67c6ff;
+    border-bottom: 1.5px solid #67c6ff;
+    content: '';
+    filter: drop-shadow(0 0 3px rgba(45, 176, 255, 0.8));
+  }
+}
+
+.isActiveLink .title > span:first-child,
+.isActiveParentLink .title > span:first-child {
+  color: #91daff;
+  animation: mediaVisionSidebarGlow 3.2s ease-in-out infinite;
+}
+
+@keyframes mediaVisionSidebarGlow {
+  0%,
+  100% {
+    text-shadow: 0 0 3px rgba(65, 172, 255, 0.3);
+  }
+
+  50% {
+    text-shadow: 0 0 5px rgba(92, 198, 255, 0.8),
+      0 0 11px rgba(41, 152, 255, 0.56);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .isActiveLink .title > span:first-child,
+  .isActiveParentLink .title > span:first-child {
+    text-shadow: 0 0 4px rgba(65, 172, 255, 0.55);
+    animation: none;
+  }
+
+  .collapseIndicator::after {
+    transition: none;
+  }
+}
+
+/* stylelint-disable selector-max-compound-selectors -- Direct-child selection must not style nested submenu labels. */
+/* Heading styles attach directly to the top-level link only.
+   Descendant selectors previously also altered submenus accidentally. */
+.seriesHeading > .link > .title > span:first-child {
+  color: var(--mv-sidebar-series-heading-color, var(--sidebarColor));
+  font-size: var(--mv-sidebar-series-heading-size, inherit);
+  font-family: var(--mv-sidebar-series-heading-font, inherit);
+  line-height: 1.2;
+}
+
+.moviesHeading > .link > .title > span:first-child {
+  color: var(--mv-sidebar-movies-heading-color, var(--sidebarColor));
+  font-size: var(--mv-sidebar-movies-heading-size, inherit);
+  font-family: var(--mv-sidebar-movies-heading-font, inherit);
+  line-height: 1.2;
+}
+
+.mvapiHeading > .link > .title > span:first-child {
+  color: var(--mv-sidebar-mvapi-heading-color, var(--sidebarColor));
+  font-size: var(--mv-sidebar-mvapi-heading-size, inherit);
+  font-family: var(--mv-sidebar-mvapi-heading-font, inherit);
+  line-height: 1.2;
+}
+
+.systemHeading > .link > .title > span:first-child {
+  color: var(--mv-sidebar-system-heading-color, var(--sidebarColor));
+  font-size: var(--mv-sidebar-system-heading-size, inherit);
+  font-family: var(--mv-sidebar-system-heading-font, inherit);
+  line-height: 1.2;
+}
+
+/* stylelint-enable selector-max-compound-selectors */
+/* Default child and grandchild sizes are unchanged. An explicit submenu
+   preference overrides both nested depths only within its own section. */
+.seriesSubmenu > .childLink {
+  font-size: var(--mv-sidebar-series-submenu-size, var(--mv-sidebar-font-size));
+}
+
+.seriesSubmenu > .grandchildLink {
+  font-size: var(--mv-sidebar-series-submenu-size, 12px);
+}
+
+.moviesSubmenu > .childLink {
+  font-size: var(--mv-sidebar-movies-submenu-size, var(--mv-sidebar-font-size));
+}
+
+.moviesSubmenu > .grandchildLink {
+  font-size: var(--mv-sidebar-movies-submenu-size, 12px);
+}
+
+.mvapiSubmenu > .childLink {
+  font-size: var(--mv-sidebar-mvapi-submenu-size, var(--mv-sidebar-font-size));
+}
+
+.mvapiSubmenu > .grandchildLink {
+  font-size: var(--mv-sidebar-mvapi-submenu-size, 12px);
+}
+
+.systemSubmenu > .childLink {
+  font-size: var(--mv-sidebar-system-submenu-size, var(--mv-sidebar-font-size));
+}
+
+.systemSubmenu > .grandchildLink {
+  font-size: var(--mv-sidebar-system-submenu-size, 12px);
+}
+
+/* Offline MV API stays discoverable so Connection can be configured. */
+.unavailable .link,
+.unavailable .childLink {
+  color: #788799;
+}
+
+.unavailable .collapseIndicator::after {
+  border-color: #708093;
+  filter: none;
+}
+
+.unavailable .title > span:first-child {
+  color: #788799;
+  text-shadow: none;
+  animation: none;
+}
