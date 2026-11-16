@@ -1,0 +1,347 @@
+import { useQueryClient } from '@tanstack/react-query';
+import MvApiComponents from './MvApiComponents';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useAppValue } from 'App/appStore';
+import CommandNames from 'Commands/CommandNames';
+import { useCommandExecuting, useExecuteCommand } from 'Commands/useCommands';
+import Form from 'Components/Form/Form';
+import SpinnerButton from 'Components/Link/SpinnerButton';
+import InlineMarkdown from 'Components/Markdown/InlineMarkdown';
+import ConfirmModal from 'Components/Modal/ConfirmModal';
+import PageContent from 'Components/Page/PageContent';
+import PageContentBody from 'Components/Page/PageContentBody';
+import usePrevious from 'Helpers/Hooks/usePrevious';
+import { kinds } from 'Helpers/Props';
+import UpdateSettings from 'Settings/General/UpdateSettings';
+import { useManageUpdateSettings } from 'Settings/General/useUpdateSettings';
+import SettingsToolbar from 'Settings/SettingsToolbar';
+import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
+import { useSystemStatusData } from 'System/Status/useSystemStatus';
+import { InputChanged } from 'typings/inputs';
+import formatDate from 'Utilities/Date/formatDate';
+import formatDateTime from 'Utilities/Date/formatDateTime';
+import translate from 'Utilities/String/translate';
+import { getUpdateNotesText } from './updateNotes';
+import { markCoreUpdatePending } from './postUpdateRefresh';
+import UpdateReleaseNotes from './UpdateReleaseNotes';
+import useUpdates from './useUpdates';
+import styles from './Updates.css';
+
+const VERSION_REGEX = /\d+\.\d+\.\d+\.\d+/i;
+
+function Updates() {
+  const queryClient = useQueryClient();
+  const currentVersion = useAppValue('version');
+  const { packageUpdateMechanism, packageUpdateMechanismMessage } =
+    useSystemStatusData();
+
+  const { shortDateFormat, longDateFormat, timeFormat, layoutDensity } =
+    useUiSettingsValues();
+  const isInstallingUpdate = useCommandExecuting(
+    CommandNames.ApplicationUpdate
+  );
+
+  const {
+    data: updates,
+    isFetched: isUpdatesFetched,
+    isLoading: isLoadingUpdates,
+    isFetching: isCheckingForUpdates,
+    error: updatesError,
+    refetch: refetchUpdates,
+  } = useUpdates();
+  const {
+    settings: updateSettings,
+    isFetched: isSettingsFetched,
+    error: settingsError,
+    updateSetting,
+    saveSettings,
+    isSaving,
+    hasPendingChanges,
+    validationErrors,
+    validationWarnings,
+  } = useManageUpdateSettings();
+
+  const executeCommand = useExecuteCommand();
+  const [isMajorUpdateModalOpen, setIsMajorUpdateModalOpen] = useState(false);
+  const [showChangelog, setShowChangelog] = useState(false);
+  const [createUpdateBackup, setCreateUpdateBackup] = useState(true);
+  const isPopulated = isUpdatesFetched && isSettingsFetched;
+  const hasError = !!(updatesError || settingsError);
+  const hasUpdates =
+    isUpdatesFetched && isPopulated && !hasError && updates.length > 0;
+  const wasInstallingUpdate = usePrevious(isInstallingUpdate);
+
+  // A completed installation may change the running version. Invalidate
+  // the in-memory release list; a remount/reload fetches fresh metadata.
+  useEffect(() => {
+    if (wasInstallingUpdate && !isInstallingUpdate) {
+      queryClient
+        .invalidateQueries({ queryKey: ['/update'] })
+        .catch(() => undefined);
+    }
+  }, [wasInstallingUpdate, isInstallingUpdate, queryClient]);
+
+  const externalUpdaterPrefix = translate('UpdateAppDirectlyLoadError');
+  const externalUpdaterMessages: Record<string, string> = {
+    external: translate('ExternalUpdater'),
+    apt: translate('AptUpdater'),
+    docker: translate('DockerUpdater'),
+  };
+
+  const { isMajorUpdate, hasUpdateToInstall } = useMemo(() => {
+    const majorVersion = parseInt(
+      currentVersion.match(VERSION_REGEX)?.[0] ?? '0'
+    );
+
+    const latestVersion = updates[0]?.version;
+    const latestMajorVersion = parseInt(
+      latestVersion?.match(VERSION_REGEX)?.[0] ?? '0'
+    );
+
+    return {
+      isMajorUpdate: latestMajorVersion > majorVersion,
+      hasUpdateToInstall: updates.some(
+        (update) => update.installable && update.latest
+      ),
+    };
+  }, [currentVersion, updates]);
+
+
+  const latestRelease = updates[0];
+  const latestVersion = latestRelease?.version || currentVersion;
+  const isUpToDate = isPopulated && !hasError && hasUpdates && !hasUpdateToInstall;
+
+  useEffect(() => {
+    if (!showChangelog) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setShowChangelog(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showChangelog]);
+
+  const handleCheckForUpdatesPress = useCallback(() => {
+    // Re-query the existing GitHub-backed, manifest-validated update feed.
+    // This deliberately does not execute ApplicationUpdate.
+    refetchUpdates().catch(() => undefined);
+  }, [refetchUpdates]);
+
+  const handleInstallLatestPress = useCallback(() => {
+    if (isMajorUpdate) {
+      setIsMajorUpdateModalOpen(true);
+    } else {
+      markCoreUpdatePending(currentVersion);
+      executeCommand({
+        name: CommandNames.ApplicationUpdate,
+        createBackup: createUpdateBackup,
+      });
+    }
+  }, [isMajorUpdate, setIsMajorUpdateModalOpen, executeCommand, createUpdateBackup, currentVersion]);
+
+  const handleInstallLatestMajorVersionPress = useCallback(() => {
+    setIsMajorUpdateModalOpen(false);
+
+    markCoreUpdatePending(currentVersion);
+    executeCommand({
+      name: CommandNames.ApplicationUpdate,
+      installMajorUpdate: true,
+      createBackup: createUpdateBackup,
+    });
+  }, [setIsMajorUpdateModalOpen, executeCommand, createUpdateBackup, currentVersion]);
+
+  const handleCancelMajorVersionPress = useCallback(() => {
+    setIsMajorUpdateModalOpen(false);
+  }, [setIsMajorUpdateModalOpen]);
+
+  const handleInputChange = useCallback(
+    (change: InputChanged) => {
+      // @ts-expect-error input change events aren't typed
+      updateSetting(change.name, change.value);
+    },
+    [updateSetting]
+  );
+
+  return (
+    <PageContent title={translate('Updates')}>
+      <SettingsToolbar
+        hasPendingChanges={hasPendingChanges}
+        isSaving={isSaving}
+        onSavePress={saveSettings}
+      />
+      <PageContentBody>
+        <div className={styles.installer} data-ui-density={layoutDensity}>
+          <header className={styles.intro}>
+            <span className={styles.monogram} aria-hidden="true">MV</span>
+            <div>
+              <h2>Media Vision Updates</h2>
+              <p>Check, install and review verified Media Vision Develop releases.</p>
+            </div>
+          </header>
+
+          <div className={styles.statGrid} aria-label="Installed and available versions">
+            <div className={styles.stat}>
+              <span>Installed Core</span><strong>{'v' + currentVersion}</strong>
+            </div>
+            <div className={styles.stat}>
+              <span>Latest Core</span>
+              <strong>{!isUpdatesFetched && isLoadingUpdates ? 'Checking…' :
+                hasUpdates ? 'v' + latestVersion : 'Unavailable'}</strong>
+            </div>
+            <div className={styles.stat}>
+              <span>Update channel</span><strong>Develop</strong>
+            </div>
+          </div>
+
+          {showChangelog && (
+            <section className={styles.card} aria-label="Media Vision changelog">
+              <div className={styles.sectionHeading}>
+                <div>
+                  <h3>Media Vision Core changelog</h3>
+                  <p>{'Installed v' + currentVersion + ' · Latest v' + latestVersion}</p>
+                </div>
+                <button type="button" className={styles.secondaryButton}
+                  onClick={() => setShowChangelog(false)}>Close</button>
+              </div>
+              <div className={styles.changelogContent}>
+                {hasUpdates ? updates.map((release) => (
+                  <div key={release.version} className={styles.changelogEntry}>
+                    <strong>{'v' + release.version}</strong>
+                    <span>{formatDate(release.releaseDate, shortDateFormat)}</span>
+                    <UpdateReleaseNotes notes={getUpdateNotesText(release)} />
+                  </div>
+                )) : <p>No Develop changelog is available.</p>}
+              </div>
+            </section>
+          )}
+
+          <section className={styles.card} aria-label="Core update status">
+            <h3>{hasError ? 'Update status unavailable' : hasUpdateToInstall ?
+              'Media Vision update available' : isUpToDate ?
+              'Media Vision is up to date' : 'Checking for releases'}</h3>
+            <p>{hasError ? 'Could not check the official release feed or settings.' :
+              hasUpdateToInstall ? 'A newer verified Develop release is available.' :
+              isUpToDate ? 'The installed version matches the latest available Develop release.' :
+              'Checking the official verified Develop release feed.'}</p>
+            <span className={styles.stateBadge + ' ' +
+              (hasError ? styles.warning : hasUpdateToInstall ?
+                styles.available : isUpToDate ? styles.upToDate : styles.neutral)}>
+              {hasError ? 'Check unavailable' : hasUpdateToInstall ?
+                'Update available' : isUpToDate ? 'Up to date' : 'Checking'}
+            </span>
+          </section>
+
+          <section className={styles.card} aria-label="Core release details">
+            <h3>Core release details</h3>
+            <div className={styles.releaseFacts}>
+
+              <div><span>Size</span><strong>{latestRelease?.fileSize ?
+                (latestRelease.fileSize / 1000000).toFixed(1) + ' MB' : 'Unavailable'}</strong></div>
+              <div><span>Published</span><strong>{latestRelease ?
+                formatDateTime(latestRelease.releaseDate, longDateFormat, timeFormat) : 'Unavailable'}</strong></div>
+            </div>
+            <div className={styles.checkRow}>
+              <button type="button" className={styles.checkButton}
+                disabled={!isSettingsFetched || hasPendingChanges || isSaving || isInstallingUpdate || isCheckingForUpdates}
+                onClick={handleCheckForUpdatesPress}>
+                {isCheckingForUpdates ? 'Checking…' : '⟳ Check for updates'}
+              </button>
+            </div>
+          </section>
+
+          <section className={styles.card} aria-label="Media Vision components">
+            <h3>Components</h3>
+            <p>Manage Media Vision Core, MV API and MVArtwork independently. Historical release changelogs remain available.</p>
+            <div className={styles.component}>
+              <strong className={styles.componentTitle}>Media Vision Core</strong>
+              <div className={styles.componentVersion}>
+                {'v' + currentVersion + ' → ' + (hasUpdates ? 'v' + latestVersion : 'Unavailable')}
+              </div>
+              <div className={styles.componentRelease}>
+                {latestRelease ? 'Latest Develop v' + latestVersion + ' · ' +
+                  formatDate(latestRelease.releaseDate, shortDateFormat) :
+                  'Verified public release information unavailable'}
+              </div>
+              <div className={hasUpdateToInstall ? styles.availableText : styles.successText}>
+                {hasError ? 'Status unavailable' : hasUpdateToInstall ?
+                  'Update available' : isUpToDate ? 'Up to date' : 'Checking…'}
+              </div>
+              <div className={styles.componentActions}>
+                <button type="button" className={styles.secondaryButton}
+                  disabled={!hasUpdates}
+                  onClick={() => setShowChangelog(true)}>Changelog</button>
+                {hasUpdateToInstall && packageUpdateMechanism === 'builtIn' && (
+                  <SpinnerButton kind={kinds.PRIMARY} isSpinning={isInstallingUpdate}
+                    onPress={handleInstallLatestPress}>
+                    Install latest
+                  </SpinnerButton>
+                )}
+              </div>
+              {hasUpdateToInstall && packageUpdateMechanism === 'builtIn' && (
+                <div className={styles.backupControls}>
+                  <label className={styles.backupOption}>
+                    <input type="checkbox" checked={createUpdateBackup}
+                      disabled={isInstallingUpdate}
+                      onChange={(event) => setCreateUpdateBackup(event.target.checked)} />
+                    Create backup before updating
+                  </label>
+                  {!createUpdateBackup && (
+                    <span className={styles.backupWarning}>
+                      No rollback database backup will be created for this update.
+                    </span>
+                  )}
+                </div>
+              )}
+              {hasUpdateToInstall && packageUpdateMechanism !== 'builtIn' && (
+                <div className={styles.externalWarning}>
+                  {externalUpdaterPrefix}{' '}
+                  <InlineMarkdown data={
+                    packageUpdateMechanismMessage ||
+                    externalUpdaterMessages[packageUpdateMechanism] ||
+                    externalUpdaterMessages.external
+                  } />
+                </div>
+              )}
+            </div>
+            <MvApiComponents />
+            <p className={styles.footnote}>
+              Only the latest verified Develop version of each product can be installed here.
+              Older releases remain reference-only; reinstall and rollback are not
+              offered by this update page.
+            </p>
+          </section>
+
+          {updateSettings && isSettingsFetched && !settingsError && (
+            <details className={styles.card}>
+              <summary className={styles.settingsSummary}>Automatic update settings</summary>
+              <Form id="updateSettings" validationErrors={validationErrors}
+                validationWarnings={validationWarnings}>
+                <UpdateSettings
+                  branch={updateSettings.branch}
+                  updateAutomatically={updateSettings.updateAutomatically}
+                  onInputChange={handleInputChange}
+                />
+              </Form>
+            </details>
+          )}
+          {updatesError && <div className={styles.externalWarning}>
+            {translate('FailedToFetchUpdates')}
+          </div>}
+          {settingsError && <div className={styles.externalWarning}>
+            {translate('FailedToFetchSettings')}
+          </div>}
+          <ConfirmModal
+            isOpen={isMajorUpdateModalOpen}
+            kind={kinds.WARNING}
+            title={translate('InstallMajorVersionUpdate')}
+            message={<div>{translate('InstallMajorVersionUpdateMessage')}</div>}
+            confirmLabel={translate('Install')}
+            onConfirm={handleInstallLatestMajorVersionPress}
+            onCancel={handleCancelMajorVersionPress}
+          />
+        </div>
+      </PageContentBody>
+    </PageContent>
+  );
+}
+
+export default Updates;

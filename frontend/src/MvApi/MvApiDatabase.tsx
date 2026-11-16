@@ -1,0 +1,369 @@
+/* eslint-disable react/jsx-no-bind, no-nested-ternary -- Typed dataset rows and status controls use item-specific handlers. */
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  apiGet,
+  apiPost,
+  asObject,
+  asObjects,
+  bytes,
+  display,
+  JsonRecord,
+} from './apiClient';
+import styles from './MvApiPage.css';
+
+function DatasetRow({
+  entry,
+  disabled,
+  onAction,
+}: {
+  entry: JsonRecord;
+  disabled: boolean;
+  onAction: (path: string, request?: JsonRecord) => void;
+}) {
+  const [url, setUrl] = useState(String(entry.url || ''));
+  useEffect(() => setUrl(String(entry.url || '')), [entry.url]);
+  const name = String(entry.name || '');
+  return (
+    <div className={styles.card}>
+      <strong>{name}</strong>
+      <p>
+        Local {bytes(entry.localBytes)} · Remote {bytes(entry.remoteBytes)} ·
+        Verified {display(entry.verifiedAtUtc)}
+      </p>
+      <div className={styles.row}>
+        <input
+          aria-label={`Dataset URL for ${name}`}
+          type="url"
+          value={url}
+          onChange={(event) => setUrl(event.target.value)}
+        />
+      </div>
+      <div className={styles.actions}>
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={() => onAction(`database/datasets/${name}/url`, { url })}
+        >
+          Save URL
+        </button>
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={() => {
+            if (window.confirm('Download or replace this IMDb dataset?')) {
+              onAction(`database/download/${name}`);
+            }
+          }}
+        >
+          Download
+        </button>
+      </div>
+      {Boolean(entry.error) && <p>{display(entry.error)}</p>}
+    </div>
+  );
+}
+
+export default function MvApiDatabase() {
+  const [data, setData] = useState<JsonRecord>({});
+  const [schedule, setSchedule] = useState<JsonRecord>({});
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const [scheduleEnabled, setScheduleEnabled] = useState(false);
+  const [scheduleZone, setScheduleZone] = useState('Australia/Brisbane');
+  const [scheduleTimes, setScheduleTimes] = useState('03:00');
+  const [scheduleDays, setScheduleDays] = useState<number[]>([
+    0, 1, 2, 3, 4, 5, 6,
+  ]);
+  const [scheduleMode, setScheduleMode] = useState(
+    'fresh-download-and-rebuild'
+  );
+
+  const refresh = useCallback(async () => {
+    try {
+      const [state, scheduleState] = await Promise.all([
+        apiGet('database'),
+        apiGet('database/schedule'),
+      ]);
+      setData(state);
+      setSchedule(scheduleState);
+      const settings = asObject(scheduleState.settings);
+      setScheduleEnabled(settings.enabled === true);
+      setScheduleZone(String(settings.timeZone || 'Australia/Brisbane'));
+      setScheduleTimes(
+        Array.isArray(settings.times) ? settings.times.join(', ') : '03:00'
+      );
+      setScheduleDays(
+        Array.isArray(settings.days)
+          ? settings.days.map(Number)
+          : [0, 1, 2, 3, 4, 5, 6]
+      );
+      setScheduleMode(String(settings.mode || 'fresh-download-and-rebuild'));
+    } catch {
+      setMessage('Unable to load IMDb database status.');
+    }
+  }, []);
+
+  useEffect(() => {
+    refresh().catch(() => undefined);
+  }, [refresh]);
+
+  async function action(path: string, request: JsonRecord = {}) {
+    if (busy) return;
+    setBusy(true);
+    setMessage('');
+
+    try {
+      await apiPost(path, request);
+      setMessage('MV API accepted the request.');
+      await refresh();
+    } catch {
+      setMessage(
+        'MV API rejected the request. Check current job and available space.'
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const db = asObject(data.database);
+  const index = asObject(db.index);
+  const job = asObject(data.job);
+  const working = busy || job.active === true;
+  const serving = db.servingEnabled === true;
+
+  return (
+    <>
+      <section className={styles.card}>
+        <h3>IMDb index</h3>
+        <div className={styles.grid}>
+          <div className={styles.stat}>
+            <small>Service</small>
+            <strong>
+              {db.ready ? 'Ready' : serving ? 'Not ready' : 'Stopped'}
+            </strong>
+          </div>
+          <div className={styles.stat}>
+            <small>SQLite size</small>
+            <strong>{bytes(db.sizeBytes)}</strong>
+          </div>
+          <div className={styles.stat}>
+            <small>Free space</small>
+            <strong>{bytes(data.freeBytes)}</strong>
+          </div>
+          <div className={styles.stat}>
+            <small>Titles</small>
+            <strong>{display(index.titleCount)}</strong>
+          </div>
+          <div className={styles.stat}>
+            <small>Episodes</small>
+            <strong>{display(index.episodeCount)}</strong>
+          </div>
+          <div className={styles.stat}>
+            <small>Available reserve</small>
+            <strong>{bytes(data.reserveBytes)}</strong>
+          </div>
+        </div>
+        <p>{display(db.reason)}</p>
+        <div className={styles.actions}>
+          <button
+            disabled={working || serving}
+            type="button"
+            onClick={() => action('database/start')}
+          >
+            Start serving
+          </button>
+          <button
+            disabled={working || !serving}
+            type="button"
+            onClick={() => action('database/stop')}
+          >
+            Stop serving
+          </button>
+          <button
+            disabled={working}
+            type="button"
+            onClick={() => action('database/check')}
+          >
+            Check remote sizes
+          </button>
+          <button
+            disabled={working}
+            type="button"
+            onClick={() => action('database/verify')}
+          >
+            Verify gzip files
+          </button>
+          <button
+            disabled={working}
+            type="button"
+            onClick={() => {
+              if (
+                window.confirm('Download or replace all seven IMDb datasets?')
+              ) {
+                action('database/download-all');
+              }
+            }}
+          >
+            Download all
+          </button>
+          <button
+            disabled={working}
+            type="button"
+            onClick={() => {
+              const required = db.filePresent ? 'REBUILD' : 'BUILD';
+              const confirmed = window.prompt(
+                `This replaces the IMDb database and interrupts lookups. Type ${required}:`
+              );
+              if (confirmed === required)
+                action('database/build', { confirmation: required });
+            }}
+          >
+            Build / Rebuild
+          </button>
+          <button
+            disabled={
+              busy ||
+              !job.active ||
+              !String(job.kind || '').startsWith('download')
+            }
+            type="button"
+            onClick={() => action('database/cancel')}
+          >
+            Cancel download
+          </button>
+          <button disabled={busy} type="button" onClick={() => refresh()}>
+            Refresh
+          </button>
+        </div>
+        <p>
+          Jobs: {display(job.kind)} · Stage: {display(job.stage)} ·{' '}
+          {job.active ? 'Running' : 'Idle'}
+        </p>
+        {Number(job.totalBytes || 0) > 0 && (
+          <progress
+            max={Number(job.totalBytes)}
+            value={Number(job.currentBytes || 0)}
+          />
+        )}
+        {Boolean(job.log) && (
+          <pre className={styles.log}>{display(job.log)}</pre>
+        )}
+        {Boolean(job.error) && (
+          <p className={styles.error}>{display(job.error)}</p>
+        )}
+      </section>
+      <details className={styles.card}>
+        <summary>
+          IMDb dataset sources ({asObjects(data.datasets).length})
+        </summary>
+        {asObjects(data.datasets).map((entry) => (
+          <DatasetRow
+            key={String(entry.name)}
+            entry={entry}
+            disabled={working}
+            onAction={action}
+          />
+        ))}
+      </details>
+      <details className={styles.card}>
+        <summary>Automatic IMDb maintenance</summary>
+        <p>
+          Independent API schedule. Enabling can replace the current database
+          and interrupt lookups.
+        </p>
+        <div className={styles.row}>
+          <label>
+            <input
+              type="checkbox"
+              checked={scheduleEnabled}
+              onChange={(e) => setScheduleEnabled(e.target.checked)}
+            />{' '}
+            Enabled
+          </label>
+        </div>
+        <div className={styles.row}>
+          <label>Time zone</label>
+          <input
+            value={scheduleZone}
+            onChange={(e) => setScheduleZone(e.target.value)}
+          />
+        </div>
+        <div className={styles.row}>
+          <label>Times (HH:mm)</label>
+          <input
+            value={scheduleTimes}
+            onChange={(e) => setScheduleTimes(e.target.value)}
+          />
+        </div>
+        <div className={styles.row}>
+          <label>Mode</label>
+          <select
+            value={scheduleMode}
+            onChange={(e) => setScheduleMode(e.target.value)}
+          >
+            <option value="fresh-download-and-rebuild">
+              Download and rebuild
+            </option>
+            <option value="local-rebuild">Rebuild local datasets</option>
+          </select>
+        </div>
+        <div className={styles.row}>
+          {[0, 1, 2, 3, 4, 5, 6].map((day) => (
+            <label key={day}>
+              <input
+                type="checkbox"
+                checked={scheduleDays.includes(day)}
+                onChange={(e) =>
+                  setScheduleDays((days) =>
+                    e.target.checked
+                      ? [...days, day].sort()
+                      : days.filter((d) => d !== day)
+                  )
+                }
+              />
+              {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][day]}
+            </label>
+          ))}
+        </div>
+        <p>
+          Next run: {display(schedule.nextRunAtUtc)} · Last outcome:{' '}
+          {display(schedule.lastOutcome)}
+        </p>
+        <button
+          className={styles.action}
+          type="button"
+          disabled={busy}
+          onClick={() => {
+            const confirmation = scheduleEnabled
+              ? window.prompt(
+                  'Type ENABLE AUTOMATIC REBUILD to permit scheduled database replacement:'
+                )
+              : '';
+            if (scheduleEnabled && confirmation !== 'ENABLE AUTOMATIC REBUILD')
+              return;
+            action('database/schedule', {
+              settings: {
+                enabled: scheduleEnabled,
+                timeZone: scheduleZone,
+                times: scheduleTimes
+                  .split(',')
+                  .map((v) => v.trim())
+                  .filter(Boolean),
+                days: scheduleDays,
+                mode: scheduleMode,
+              },
+              confirmation,
+            });
+          }}
+        >
+          Save schedule
+        </button>
+      </details>
+      {message && (
+        <p role="status" className={styles.notice}>
+          {message}
+        </p>
+      )}
+    </>
+  );
+}

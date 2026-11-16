@@ -1,0 +1,26 @@
+.fieldSet {
+  margin: 0;
+  margin-bottom: 20px;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+}
+
+.legend {
+  display: block;
+  margin-bottom: 21px;
+  padding: 0;
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid rgba(63, 170, 255, 0.85);
+  box-shadow: 0 3px 7px -4px rgba(25, 155, 255, 0.95),
+    0 1px 10px -7px rgba(55, 190, 255, 0.9);
+  color: var(--textColor);
+  font-size: 21px;
+  line-height: inherit;
+
+  &.small {
+    color: #909293;
+    font-size: 18px;
+  }
+}

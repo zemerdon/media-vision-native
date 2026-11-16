@@ -1,0 +1,199 @@
+.panel {
+  min-width: 0;
+  width: 100%;
+  color: var(--textColor);
+}
+
+.heading {
+  margin: 0 0 12px;
+}
+
+.heading h2 {
+  margin: 0 0 4px;
+  color: #70caff;
+}
+
+.heading p {
+  margin: 0;
+  color: var(--textSecondaryColor, #a5b7ca);
+}
+
+.card {
+  margin-bottom: 10px;
+  padding: 12px;
+  border: 1px solid #27597b;
+  border-radius: 8px;
+  background: var(--cardBackgroundColor, #0b1c2e);
+}
+
+.card h3 {
+  margin: 0 0 8px;
+  color: #83d7ff;
+}
+
+.card p {
+  margin: 5px 0 8px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 8px 0;
+  gap: 8px;
+}
+
+.row label {
+  min-width: 100px;
+}
+
+.row input,
+.row select {
+  flex: 1 1 160px;
+  padding: 6px;
+  min-width: 0;
+  border: 1px solid #39729b;
+  border-radius: 5px;
+  background: #0b2034;
+  color: #f1f8ff;
+}
+
+.row button,
+.actions button,
+button.action {
+  padding: 6px 10px;
+  border: 1px solid #34769e;
+  border-radius: 5px;
+  background: #173953;
+  color: #e8f7ff;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+
+  margin: 10px 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px;
+
+  margin: 10px 0;
+}
+
+.stat {
+  padding: 9px;
+  border: 1px solid #27577b;
+  border-radius: 6px;
+}
+
+.stat small {
+  display: block;
+  color: #a6bad0;
+}
+
+.stat strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 1.12em;
+  overflow-wrap: anywhere;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.94em;
+}
+
+.table th,
+.table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #245275;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.table th {
+  color: #95dbff;
+}
+
+.notice {
+  margin: 8px 0;
+  padding: 8px;
+  border-left: 3px solid #73caff;
+  background: #132b3f;
+  overflow-wrap: anywhere;
+}
+
+.error {
+  border-left-color: #ffb17c;
+}
+
+.scroll {
+  overflow: auto;
+  max-height: 280px;
+}
+
+.log {
+  overflow: auto;
+  max-height: 180px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .card { padding: 8px; }
+
+  .row label { min-width: 100%; }
+}
+
+/* Media Vision's global appearance choice controls all native MV API pages. */
+:global(:root[data-mv-density=compact]) .card {
+  margin-bottom: 7px;
+  padding: 9px;
+  border-radius: 6px;
+}
+
+:global(:root[data-mv-density=compact]) .stat {
+  padding: 7px;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .card {
+  margin-bottom: 5px;
+  padding: 6px 8px;
+  border-radius: 4px;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .stat {
+  padding: 5px 6px;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .grid {
+  gap: 5px;
+
+  margin: 5px 0;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .table th,
+:global(:root[data-mv-density=ultraCompact]) .table td {
+  padding: 3px 5px;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .row button,
+:global(:root[data-mv-density=ultraCompact]) .actions button {
+  padding: 4px 7px;
+}
