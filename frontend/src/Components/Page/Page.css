@@ -1,0 +1,66 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.main {
+  position: relative; /* need this to position inner content - is this really needed? */
+  display: flex;
+  flex: 1 1 auto;
+}
+
+@media only screen and (max-width: $breakpointSmall) {
+  .page {
+    flex-grow: 1;
+    height: initial;
+  }
+}
+
+/* Persistent, non-dismissible update overlay while native Core restarts.
+ * The backend's version endpoint, not this UI, determines successful reload.
+ */
+.updateOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(4, 11, 21, 0.93);
+}
+
+.updatePanel {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  padding: 30px 22px;
+  width: min(520px, 100%);
+  border: 1px solid var(--borderColor, #2b536b);
+  border-radius: 8px;
+  background: var(--modalBackgroundColor, #142237);
+  color: var(--textColor, #e7f4ff);
+  text-align: center;
+  gap: 15px;
+}
+
+.updatePanel h2 {
+  margin: 0;
+  color: var(--themeColor, #65d2ff);
+}
+
+.updatePanel p {
+  margin: 0;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.updatePanel button {
+  padding: 9px 17px;
+  border: 1px solid var(--themeColor, #65d2ff);
+  border-radius: 6px;
+  background: #193b55;
+  color: var(--textColor, #e7f4ff);
+  cursor: pointer;
+}
