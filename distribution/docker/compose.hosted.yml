@@ -1,0 +1,28 @@
+services:
+  media-vision:
+    image: ${MEDIA_VISION_IMAGE:-ghcr.io/zemerdon/media-vision:latest}
+    container_name: media-vision
+    restart: unless-stopped
+    ports:
+      - "${MEDIA_VISION_PORT:-9191}:9191"
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      UMASK: ${UMASK:-002}
+      TZ: ${TZ:-Etc/UTC}
+      MEDIA_VISION_METADATA_API_URL: ${MEDIA_VISION_METADATA_API_URL:?metadata API URL required}
+      MEDIA_VISION_METADATA_API_KEY_FILE: /run/secrets/metadata_api_key
+      MEDIA_VISION_HEALTH_URL: ${MEDIA_VISION_HEALTH_URL:-http://127.0.0.1:9191/ping}
+    secrets:
+      - metadata_api_key
+    volumes:
+      - ${MEDIA_VISION_CONFIG_PATH:-/var/lib/media-vision/config}:/config
+      - ${MEDIA_VISION_DOWNLOADS_PATH:-/srv/media-vision/downloads}:/downloads
+      - ${MEDIA_VISION_SERIES_PATH:-/srv/media-vision/series}:/media/series
+      - ${MEDIA_VISION_MOVIES_PATH:-/srv/media-vision/movies}:/media/movies
+    security_opt:
+      - no-new-privileges:true
+
+secrets:
+  metadata_api_key:
+    file: ${MEDIA_VISION_METADATA_KEY_FILE:-/opt/media-vision/secrets/metadata_api_key}

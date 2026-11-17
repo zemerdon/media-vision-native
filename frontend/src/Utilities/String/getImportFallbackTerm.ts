@@ -1,0 +1,27 @@
+/**
+ * At most one supplemental lookup is made after a successful empty
+ * primary import lookup. Variants expand candidate discovery only;
+ * automatic selection still uses the original folder's strict identity.
+ */
+export default function getImportFallbackTerm(term: string) {
+  const source = term.trim();
+  let alternate = '';
+
+  if (/^the\s+/i.test(source)) {
+    alternate = source.replace(/^the\s+/i, '');
+  } else if (/\s+&\s+/.test(source)) {
+    alternate = source.replace(/\s+&\s+/, ' and ');
+  } else if (/\s+and\s+/i.test(source)) {
+    alternate = source.replace(/\s+and\s+/i, ' & ');
+  } else if (/[’']/.test(source)) {
+    alternate = source.replace(/[’']/g, '');
+  } else if (/[.:_]/.test(source)) {
+    alternate = source.replace(/[.:_]+/g, ' ');
+  }
+
+  alternate = alternate.replace(/\s+/g, ' ').trim();
+
+  return alternate && alternate.toLowerCase() !== source.toLowerCase()
+    ? alternate
+    : undefined;
+}
