@@ -1,0 +1,33 @@
+.group {
+  display: flex;
+  margin: 0 auto var(--mv-form-row-spacing);
+  width: 100%;
+}
+
+/* Sizes */
+
+.extraSmall {
+  max-width: $formGroupExtraSmallWidth;
+}
+
+.small {
+  max-width: 760px;
+}
+
+.medium {
+  max-width: 920px;
+}
+
+.large {
+  max-width: $formGroupLargeWidth;
+}
+
+@media only screen and (max-width: $breakpointLarge) {
+  .group {
+    display: block;
+  }
+}
+
+/* A form row is centred as a unit below a full-width section legend.
+ * On mobile, stacking inputs is handled by the existing breakpoint. */
+.group > :first-child { flex-shrink: 0; }
