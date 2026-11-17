@@ -1,0 +1,44 @@
+.statusButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  min-height: 26px;
+  border: 1px solid var(--inputBorderColor, #3d526a);
+  border-radius: 4px;
+  background: var(--cardBackgroundColor, #17283d);
+  color: var(--textColor, #e8eff9);
+  font-size: 12px;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.statusButton:hover,
+.statusButton:focus-visible {
+  border-color: var(--themeColor, #4dc8ef);
+  background: var(--inputBackgroundColor, #203b56);
+  outline: none;
+  box-shadow: 0 0 0 1px var(--themeColor, #4dc8ef);
+}
+
+.downloading {
+  border-color: var(--themeColor, #48b9e7);
+  color: var(--themeColor, #48b9e7);
+  background: var(--cardBackgroundColor, #17283d);
+}
+
+.warning {
+  border-color: var(--warningColor, #e6a34a);
+  color: var(--warningColor, #e6a34a);
+}
+
+.error {
+  border-color: var(--dangerColor, #e95a65);
+  color: var(--dangerColor, #e95a65);
+}
+
+.info {
+  opacity: 0.8;
+  font-size: 11px;
+}
