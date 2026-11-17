@@ -1,0 +1,1115 @@
+/*
+ * MV API native pages mirror the standalone MV API WebUI's card hierarchy,
+ * disclosure structure and spacing. Media Vision remains the sole owner of
+ * theme, font scale, density and the real application sidebar.
+ */
+.panel {
+  --mv-panel-bg: var(--cardBackgroundColor, #152034);
+  --mv-panel-sub: var(--inputBackgroundColor, #0d1b2f);
+  --mv-panel-line: var(--borderColor, #27374d);
+  --mv-panel-accent: var(--themeColor, #37bdfa);
+  --mv-panel-muted: var(--textSecondaryColor, #aebed1);
+  margin: 0;
+  min-width: 0;
+  max-width: none;
+
+  width: 100%;
+  color: var(--textColor);
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding: 4px;
+  min-height: 35px;
+  border-bottom: 1px solid var(--mv-panel-line);
+  color: var(--mv-panel-muted);
+  letter-spacing: 0.03em;
+  font-size: 0.8em;
+  gap: 9px;
+}
+
+.breadcrumb span {
+  opacity: 0.55;
+}
+
+.breadcrumb strong {
+  color: var(--textColor);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 12px;
+  gap: 16px;
+}
+
+.heading h2 {
+  margin: 0 0 6px;
+  color: var(--textColor);
+  font-size: 1.7em;
+}
+
+.heading p {
+  margin: 0;
+  color: var(--mv-panel-muted);
+}
+
+.productBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  padding: 7px 12px;
+  min-height: 33px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: var(--mv-panel-accent);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: 0.82em;
+  cursor: pointer;
+  transition: filter 120ms ease;
+}
+
+.productBadgeConnected {
+  border-color: #36df8a;
+  background: #17603c;
+  color: #f1fff7;
+}
+
+.productBadgeDisconnected {
+  border-color: #fb5873;
+  background: #8a273b;
+  color: #fff4f6;
+}
+
+.productBadgeChecking {
+  border-color: var(--mv-panel-accent);
+  background: #19435e;
+  color: #effaff;
+}
+
+.productBadge:hover {
+  color: var(--mv-panel-accent);
+  text-decoration: none;
+  filter: brightness(1.17);
+}
+
+.productBadgeConnected:hover,
+.productBadgeDisconnected:hover,
+.productBadgeChecking:hover {
+  color: #fff;
+}
+
+.productBadge:focus-visible {
+  outline: 2px solid var(--mv-panel-accent);
+  outline-offset: 3px;
+}
+
+.card {
+  margin: 0 0 14px;
+  padding: 10px 4px 14px;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.card h2 {
+  margin: 0 0 12px;
+  padding: 0 0 7px;
+  border-bottom: 1px solid var(--themeBlue);
+  color: var(--mv-panel-accent);
+  font-weight: 400;
+  font-size: 1.24em;
+}
+
+.card h3 {
+  margin: 15px 0 10px;
+  padding: 0 0 6px;
+  border-bottom: 1px solid var(--themeBlue);
+  color: var(--mv-panel-accent);
+  font-size: 1em;
+}
+
+.card p {
+  margin: 7px 0 11px;
+  color: var(--mv-panel-muted);
+}
+
+.card label {
+  color: var(--mv-panel-accent);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 10px auto;
+  max-width: 880px;
+  width: 100%;
+  gap: 9px;
+}
+
+.row label {
+  flex: 0 0 auto;
+}
+
+.row input,
+.row select {
+  flex: 1 1 160px;
+  padding: 9px 11px;
+  min-width: 0;
+  border: 1px solid var(--mv-panel-line);
+  border-radius: 7px;
+  background: var(--mv-panel-sub);
+  color: var(--textColor);
+}
+
+.row > input,
+.row > select {
+  max-width: 580px;
+}
+
+.row .checkInput {
+  flex: 0 0 auto;
+  accent-color: var(--mv-panel-accent);
+}
+
+.panel button,
+.shortcuts a,
+.externalLink {
+  padding: 9px 12px;
+  border: 1px solid var(--mv-panel-accent);
+  border-radius: 7px;
+  background: var(--mv-panel-sub);
+  color: var(--textColor);
+  text-decoration: none;
+  font: inherit;
+  font-size: 0.89em;
+  cursor: pointer;
+}
+
+.panel button:hover:not(:disabled),
+.shortcuts a:hover,
+.externalLink:hover {
+  border-color: var(--mv-panel-accent);
+  filter: brightness(1.14);
+}
+
+.panel button:focus-visible,
+.shortcuts a:focus-visible,
+.externalLink:focus-visible,
+.panel input:focus-visible,
+.panel select:focus-visible {
+  outline: 2px solid var(--mv-panel-accent);
+  outline-offset: 2px;
+}
+
+.panel button:disabled {
+  opacity: 0.46;
+  cursor: not-allowed;
+}
+
+.panel .secondary {
+  border-color: var(--mv-panel-line);
+  background: var(--mv-panel-sub);
+}
+
+.actions,
+.shortcuts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  margin: 14px 0 18px;
+}
+
+.grid {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 0 auto 14px;
+  max-width: 1120px;
+  gap: 12px;
+}
+
+.artworkGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+
+  margin-top: 14px;
+}
+
+.stat {
+  flex: 1 1 220px;
+  padding: 12px;
+  min-width: 180px;
+  max-width: 260px;
+  border: 0;
+  border-bottom: 1px solid var(--mv-panel-line);
+  border-radius: 0;
+  background: transparent;
+}
+
+.stat small,
+.stat span {
+  display: block;
+  color: var(--mv-panel-muted);
+  font-size: 0.8em;
+}
+
+.stat strong {
+  display: block;
+  margin: 8px 0;
+  color: var(--textColor);
+  font-size: 1.42em;
+  overflow-wrap: anywhere;
+}
+
+.overviewLine {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+
+  padding: 12px 0;
+  border-top: 1px solid var(--mv-panel-line);
+}
+
+.overviewLine > :first-child {
+  color: var(--mv-panel-muted);
+}
+
+.overviewLine code,
+.shortcuts a {
+  color: var(--mv-panel-accent);
+}
+
+.splitTitle {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.hint {
+  color: var(--mv-panel-muted);
+  font-size: 0.89em;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  margin: 12px 0 22px;
+  max-width: 100%;
+  width: 100%;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.91em;
+}
+
+.table th,
+.table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--mv-panel-line);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table td {
+  max-width: 350px;
+  overflow-wrap: anywhere;
+}
+
+.table th {
+  color: var(--mv-panel-muted);
+  font-weight: 600;
+}
+
+.notice,
+.jobstate {
+  margin: 10px 0 14px;
+  padding: 11px 15px;
+  border: 0;
+  border-bottom: 1px solid var(--mv-panel-line);
+  border-radius: 0;
+  background: transparent;
+  overflow-wrap: anywhere;
+}
+
+.error {
+  padding: 10px;
+  border-left: 3px solid var(--themeRed, #d14c57);
+  background: var(--mv-panel-sub);
+  overflow-wrap: anywhere;
+}
+
+.log,
+.scroll {
+  overflow: auto;
+  max-height: 200px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.nestedCard,
+.dataset {
+  margin: 12px 0;
+  padding: 12px;
+  min-width: 0;
+  border: 0;
+  border-bottom: 1px solid var(--mv-panel-line);
+  border-radius: 0;
+  background: transparent;
+}
+
+.datasetDetails {
+  margin: 22px auto 0;
+  padding-top: 15px;
+  max-width: 1100px;
+  width: 100%;
+  border-top: 1px solid var(--mv-panel-line);
+}
+
+.datasetDetails .dataset {
+  display: inline-block;
+  margin: 8px 8px 8px 0;
+  width: calc(50% - 10px);
+  vertical-align: top;
+}
+
+.datasetDetails .dataset input {
+  width: 100%;
+}
+
+.catalogue {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--mv-panel-line);
+}
+
+.inlineCheck {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.inlineCheck input {
+  accent-color: var(--mv-panel-accent);
+}
+
+.panel details > summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-height: 25px;
+  color: var(--textColor);
+  list-style: none;
+  cursor: pointer;
+  gap: 10px;
+}
+
+.panel details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.panel details > summary::before {
+  display: inline-block;
+  flex: 0 0 9px;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid #21ccff;
+  border-bottom: 2px solid #21ccff;
+  content: '';
+  filter: drop-shadow(0 0 4px #04a9fc);
+  transition: transform 160ms ease, filter 160ms ease;
+  transform: rotate(-45deg);
+}
+
+.panel details:open > summary::before {
+  transform: rotate(45deg);
+}
+
+.panel details > summary:hover::before {
+  filter: drop-shadow(0 0 6px #19dcff);
+}
+
+.panel details > summary:focus-visible {
+  outline: 2px solid var(--mv-panel-accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 1040px) {
+  .artworkGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .datasetDetails .dataset {
+    width: 100%;
+  }
+}
+
+@media (max-width: 690px) {
+  .breadcrumb {
+    margin-bottom: 10px;
+  }
+
+  .heading {
+    align-items: flex-start;
+  }
+
+  .heading h2 {
+    font-size: 1.35em;
+  }
+
+  .card {
+    padding: 12px;
+  }
+
+  .stat {
+    padding: 12px;
+  }
+
+  .stat strong {
+    font-size: 1.2em;
+  }
+
+  .row label {
+    min-width: 0;
+  }
+
+  .row > input,
+  .row > select {
+    max-width: none;
+  }
+
+  .splitTitle {
+    flex-wrap: wrap;
+  }
+}
+
+:global(:root[data-mv-density=compact]) .card {
+  margin-bottom: 10px;
+  padding: 13px;
+}
+
+:global(:root[data-mv-density=compact]) .stat {
+  padding: 11px;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .panel {
+  max-width: 1500px;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .card {
+  margin-bottom: 6px;
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .stat {
+  padding: 8px;
+  border-radius: 6px;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .stat strong {
+  margin: 4px 0;
+  font-size: 1.15em;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .grid,
+:global(:root[data-mv-density=ultraCompact]) .artworkGrid {
+  gap: 6px;
+
+  margin-bottom: 6px;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .actions,
+:global(:root[data-mv-density=ultraCompact]) .shortcuts {
+  gap: 6px;
+
+  margin: 8px 0;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .datasetDetails {
+  margin-top: 12px;
+  padding-top: 9px;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .table th,
+:global(:root[data-mv-density=ultraCompact]) .table td {
+  padding: 5px 7px;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .panel button,
+:global(:root[data-mv-density=ultraCompact]) .row input,
+:global(:root[data-mv-density=ultraCompact]) .row select {
+  padding: 6px 8px;
+}
+
+.action {
+  padding: 9px 12px;
+  border: 1px solid var(--mv-panel-accent);
+  border-radius: 7px;
+  background: var(--mv-panel-sub);
+  color: var(--textColor);
+}
+
+.syncActivity {
+  margin: 12px auto 0;
+  padding: 12px;
+  min-width: 0;
+  border: 0;
+  border-bottom: 1px solid var(--mv-panel-line);
+  border-radius: 0;
+  background: transparent;
+}
+
+.syncActivity .splitTitle > strong {
+  color: var(--mv-panel-accent);
+}
+
+.syncActivity .splitTitle > span {
+  color: var(--mv-panel-muted);
+}
+
+.syncManagers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+
+  margin: 10px 0;
+}
+
+.syncManagers > div {
+  padding: 9px;
+  min-width: 0;
+  border: 1px solid var(--mv-panel-line);
+  border-radius: 6px;
+}
+
+.syncManagers strong,
+.syncManagers span {
+  display: block;
+  margin-bottom: 4px;
+  overflow-wrap: anywhere;
+}
+
+.syncManagers span {
+  color: var(--mv-panel-muted);
+}
+
+.syncActivityLog {
+  overflow-y: auto;
+  padding: 8px 10px;
+  min-height: 55px;
+  max-height: 155px;
+  border: 1px solid var(--mv-panel-line);
+  border-radius: 6px;
+  background: var(--mv-panel-bg);
+  font-size: 0.9em;
+}
+
+.syncActivityLog > div + div {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid var(--mv-panel-line);
+}
+
+@media (max-width: 540px) {
+  .syncManagers {
+    grid-template-columns: 1fr;
+  }
+}
+
+:global(:root[data-mv-density=ultraCompact]) .syncActivity {
+  margin-top: 7px;
+  padding: 7px;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .syncActivityLog {
+  padding: 5px;
+  max-height: 95px;
+}
+
+/* Center compact settings controls without constraining history tables,
+   database logs, artwork grids or other content where width is useful. */
+.connectionRow {
+  display: grid;
+  grid-template-columns: 125px minmax(0, 1fr) auto;
+
+  align-items: center;
+  margin: 16px auto;
+  max-width: 900px;
+  gap: 9px;
+}
+
+.connectionRow label {
+  text-align: right;
+}
+
+.connectionRow input {
+  min-height: var(--mv-control-height);
+  width: 100%;
+  border: 1px solid var(--mv-panel-line);
+  border-radius: 5px;
+  background: var(--mv-panel-sub);
+  color: var(--textColor);
+}
+
+.connectionActions {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.connectionActions button {
+  min-height: var(--mv-control-height);
+  white-space: nowrap;
+}
+
+.card > p:not(.error),
+.card > .hint {
+  margin-right: auto;
+  margin-left: auto;
+  max-width: 1100px;
+}
+
+.refreshSpinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: mvDatabaseSpinner 0.8s linear infinite;
+}
+
+@keyframes mvDatabaseSpinner {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 690px) {
+  .connectionRow {
+    display: flex;
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .connectionRow label {
+    text-align: left;
+  }
+
+  .connectionActions {
+    justify-content: flex-end;
+  }
+}
+
+/* Artwork explanatory copy starts at the section heading's left edge,
+ * without the shared centered 1100px card-hint width. */
+.card > p.artworkDescription {
+  margin-right: 0;
+  margin-left: 0;
+  max-width: none;
+  text-align: left;
+}
+
+/* Keep the Overview descriptions anchored to the card heading, not a centered max-width. */
+.card > .overviewDescription {
+  margin-right: 0;
+  margin-left: 0;
+  max-width: none;
+  color: var(--mv-panel-muted);
+  text-align: left;
+}
+
+.keyField {
+  margin: 0 auto;
+  max-width: 690px;
+  width: 100%;
+}
+
+.keyField > label {
+  display: block;
+  margin-bottom: 7px;
+  text-align: left;
+}
+
+.keyField > .keyHelp {
+  margin: 4px 0 12px;
+  width: 100%;
+  color: var(--mv-panel-muted);
+  text-align: left;
+}
+
+.keyField .keyRow {
+  justify-content: flex-start;
+  margin: 10px 0 0;
+  max-width: none;
+  width: 100%;
+}
+
+.keyField .keyRow > input {
+  flex: 1 1 450px;
+  max-width: none;
+}
+
+@media (max-width: 690px) {
+  .keyField {
+    max-width: 100%;
+  }
+
+  .keyField .keyRow {
+    align-items: stretch;
+  }
+}
+
+/* Scheduler inputs line up by their left edges, regardless of label text. */
+.scheduleRow {
+  display: grid;
+  grid-template-columns: 145px minmax(0, 600px);
+
+  align-items: center;
+  margin: 10px auto;
+  max-width: 1100px;
+  width: 100%;
+  gap: 12px;
+}
+
+.scheduleRow > label {
+  text-align: left;
+}
+
+.scheduleRow > input,
+.scheduleRow > select {
+  padding: 9px 11px;
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--mv-panel-line);
+  border-radius: 7px;
+  background: var(--mv-panel-sub);
+  color: var(--textColor);
+}
+
+@media (max-width: 690px) {
+  .scheduleRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+  }
+}
+
+/* The two informational lines are centred without shifting URL entry controls. */
+.connectionGuidance {
+  margin-right: auto;
+  margin-left: auto;
+  width: 100%;
+  text-align: center;
+}
+
+.artworkSelectedRow {
+  background: color-mix(in srgb, var(--themeColor) 10%, transparent);
+}
+
+.artworkSelectButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.artworkArrow,
+.artworkArrowExpanded {
+  display: inline-block;
+  color: var(--themeColor);
+  font-size: 16px;
+  transition: transform 120ms ease;
+}
+
+.artworkArrowExpanded {
+  transform: rotate(90deg);
+}
+
+.artworkInlineRow > td {
+  padding: 10px;
+  border: 1px solid var(--themeColor);
+}
+
+.artworkInlinePanel {
+  padding: 10px 8px;
+  min-width: 0;
+}
+
+.artworkInlineHeading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  margin-bottom: 11px;
+}
+
+.artworkInlineControls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.artworkInlineControls input {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.artworkInlineChoices {
+  overflow: auto;
+  margin-top: 11px;
+  max-height: 220px;
+}
+
+.staleManagers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.staleGroup {
+  margin: 6px 0;
+  padding: 9px;
+  min-width: 0;
+  border-left: 2px solid var(--themeColor);
+}
+
+@media (max-width: 690px) {
+  .staleManagers {
+    grid-template-columns: 1fr;
+  }
+}
+
+.staleGroup ul {
+  overflow: auto;
+  margin: 7px 0;
+  padding-left: 22px;
+  max-height: 210px;
+}
+
+.staleGroup li {
+  overflow-wrap: anywhere;
+
+  margin: 2px 0;
+}
+
+
+/* The automatic rebuild heading and inputs share the exact centered
+ * 1100px content grid of the IMDb dataset section above. */
+.scheduleSection > summary {
+  margin-right: auto;
+  margin-left: auto;
+  max-width: 1100px;
+  width: 100%;
+}
+
+/* Database action bar shares the dataset and schedule accordion's 1100px inset. */
+.databaseActions {
+  justify-content: flex-start;
+  margin-right: auto;
+  margin-left: auto;
+  max-width: 1100px;
+  width: 100%;
+}
+
+/* Artwork accordions follow the identical inset, without changing their content. */
+.panel details.artworkSection {
+  margin-right: auto;
+  margin-left: auto;
+  max-width: 1100px;
+  width: 100%;
+}
+
+/* 3 equal cards, followed by 2 equal-width cards centered on a six-column grid. */
+.artworkGrid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+
+  margin-right: auto;
+  margin-left: auto;
+  max-width: 1200px;
+}
+
+.artworkGrid > .stat {
+  grid-column: span 2;
+
+  min-width: 0;
+  max-width: none;
+  width: 100%;
+}
+
+.artworkGrid > .stat:nth-child(4) {
+  grid-column: 2 / span 2;
+}
+
+.artworkGrid > .stat:nth-child(5) {
+  grid-column: 4 / span 2;
+}
+
+@media (max-width: 1040px) {
+  .artworkGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .artworkGrid > .stat,
+  .artworkGrid > .stat:nth-child(4),
+  .artworkGrid > .stat:nth-child(5) {
+    grid-column: auto;
+  }
+
+  .artworkGrid > .stat:last-child {
+    grid-column: 1 / -1;
+    justify-self: center;
+
+    max-width: calc(50% - 6px);
+  }
+}
+
+@media (max-width: 540px) {
+  .artworkGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .artworkGrid > .stat:last-child {
+    grid-column: 1;
+
+    max-width: none;
+  }
+}
+
+/* Keep the live loading glyph on the same line as operational status. */
+.jobstate > .refreshSpinner {
+  margin-right: 10px;
+  vertical-align: -2px;
+}
+
+/* Owner-approved: no centered inset for IMDb controls/accordions or Artwork accordions. */
+.panel .databaseActions,
+.panel .datasetDetails,
+.panel .scheduleSection > summary,
+.panel details.artworkSection {
+  margin-right: 0;
+  margin-left: 0;
+  max-width: none;
+  width: 100%;
+}
+
+
+/* Overview inherits the same left-aligned section hierarchy and neon lines. */
+.overviewStats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  margin: 0 0 15px;
+  max-width: none;
+  gap: 11px;
+}
+
+.overviewStats > .stat {
+  padding: 12px;
+  min-width: 0;
+  max-width: none;
+  width: 100%;
+  border: 1px solid var(--mv-panel-line);
+  border-radius: 6px;
+  background: var(--mv-panel-sub);
+}
+
+.overviewStats .stat strong {
+  margin: 7px 0;
+}
+
+.overviewCard .overviewLine {
+  align-items: center;
+  padding: 10px 0;
+  min-height: 44px;
+}
+
+.overviewCard .overviewLine > :last-child {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.overviewActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin: 12px 0;
+  gap: 10px;
+}
+
+.overviewActions .shortcuts {
+  margin: 0;
+}
+
+.overviewActions button {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.overviewConnection .connectionRow {
+  margin: 12px 0;
+  max-width: none;
+  grid-template-columns: 105px minmax(0, 1fr) auto;
+}
+
+.overviewConnection .connectionRow label {
+  text-align: left;
+}
+
+.overviewConnection .connectionGuidance {
+  margin-right: 0;
+  margin-left: 0;
+  max-width: none;
+  text-align: left;
+}
+
+@media (max-width: 1050px) {
+  .overviewStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .overviewConnection .connectionRow {
+    grid-template-columns: minmax(90px, 120px) minmax(0, 1fr);
+  }
+
+  .overviewConnection .connectionActions {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 690px) {
+  .overviewStats {
+    grid-template-columns: 1fr;
+  }
+
+  .overviewConnection .connectionRow {
+    display: flex;
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .overviewConnection .connectionActions {
+    justify-content: flex-start;
+  }
+
+  .overviewActions {
+    align-items: stretch;
+  }
+}

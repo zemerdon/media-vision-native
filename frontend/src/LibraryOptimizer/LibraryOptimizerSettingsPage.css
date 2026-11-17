@@ -1,0 +1,90 @@
+.notice {
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  border: 1px solid var(--borderColor);
+  border-radius: 4px;
+  line-height: 1.5;
+}
+
+.presetRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0 22px;
+}
+
+.presetRow button,
+.profileList button,
+.form button {
+  padding: 8px 12px;
+  border: 1px solid var(--borderColor);
+  border-radius: 4px;
+  background: var(--cardBackgroundColor);
+  color: var(--textColor);
+  cursor: pointer;
+}
+
+.presetRow button:disabled,
+.form button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.profileGrid {
+  display: grid;
+  grid-template-columns: minmax(170px, 230px) minmax(0, 1fr);
+  gap: 20px;
+}
+
+.profileList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profileList button {
+  text-align: left;
+}
+
+.profileList .selectedProfile {
+  border-color: var(--themeBlue);
+  font-weight: 600;
+}
+
+.form {
+  display: grid;
+  gap: 14px;
+  max-width: 650px;
+}
+
+.form label {
+  display: grid;
+  gap: 6px;
+}
+
+.form input,
+.form select {
+  width: 100%;
+  padding: 8px;
+  color: var(--textColor);
+  background: var(--inputBackgroundColor);
+  border: 1px solid var(--borderColor);
+  border-radius: 4px;
+}
+
+.form .check {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+}
+
+.form .check input {
+  width: auto;
+}
+
+@media (max-width: 650px) {
+  .profileGrid {
+    grid-template-columns: 1fr;
+  }
+}

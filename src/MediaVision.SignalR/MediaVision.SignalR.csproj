@@ -1,0 +1,10 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0</TargetFrameworks>
+    <OutputType>Library</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MediaVision.Core\MediaVision.Core.csproj" />
+    <ProjectReference Include="..\MediaVision.Common\MediaVision.Common.csproj" />
+  </ItemGroup>
+</Project>
