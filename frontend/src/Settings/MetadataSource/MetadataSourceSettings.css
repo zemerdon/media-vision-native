@@ -1,0 +1,127 @@
+.providers {
+  display: grid;
+  gap: 20px;
+}
+
+.panel {
+  margin: 0;
+  padding: 0 4px 15px;
+  max-width: none;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--textColor);
+}
+
+.heading {
+  margin: 0 0 14px;
+  padding: 7px 0 6px;
+  border-bottom: 1px solid var(--themeBlue);
+  color: var(--textColor);
+  font-weight: 400;
+  font-size: 21px;
+}
+
+.explanation {
+  margin: 0 auto 18px;
+  max-width: 910px;
+  line-height: 1.5;
+}
+
+.fields {
+  display: grid;
+  max-width: 840px;
+  width: 100%;
+  gap: 13px;
+  margin-inline: auto;
+}
+
+.field {
+  display: grid;
+  gap: 7px;
+
+  color: var(--themeColor, #48c7ff);
+  font-weight: 600;
+}
+
+.field input,
+.field select {
+  padding: 7px 10px;
+  min-height: 36px;
+  width: 100%;
+  border: 1px solid var(--inputBorderColor);
+  border-radius: 4px;
+  background: var(--inputBackgroundColor);
+  color: var(--textColor);
+}
+
+.field input:focus,
+.field select:focus {
+  outline: 2px solid var(--inputFocusBorderColor);
+  outline-offset: 1px;
+  border-color: var(--inputFocusBorderColor);
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  min-height: 30px;
+  color: var(--themeColor, #48c7ff);
+}
+
+.checkbox input {
+  width: 17px;
+  height: 17px;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.actions button {
+  padding: 7px 13px;
+  min-height: 36px;
+  border: 1px solid var(--primaryBorderColor);
+  border-radius: 4px;
+  background: var(--primaryBackgroundColor);
+  color: var(--white);
+  cursor: pointer;
+}
+
+.actions button:hover:not(:disabled) {
+  background: var(--primaryHoverBackgroundColor);
+}
+
+.actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.note {
+  color: var(--helpTextColor);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.notice,
+.error {
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: var(--defaultBackgroundColor);
+}
+
+.error {
+  color: var(--dangerColor);
+}
+
+@media only screen and (max-width: 700px) {
+  .panel {
+    padding: 0 0 10px;
+  }
+}

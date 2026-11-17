@@ -1,0 +1,126 @@
+.container {
+  display: grid;
+  margin: 0 auto;
+  max-width: 960px;
+  width: 100%;
+  gap: 16px;
+}
+
+.card {
+  padding: 20px 22px;
+  border: 1px solid var(--borderColor);
+  border-radius: 6px;
+  background: var(--cardBackgroundColor);
+}
+
+.card h2 {
+  margin: 0 0 11px;
+  color: var(--themeColor);
+  font-weight: 650;
+  font-size: 20px;
+}
+
+.card p {
+  margin: 0 0 16px;
+  color: var(--textColor);
+  line-height: 1.6;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 9px 22px;
+}
+
+.details span {
+  color: var(--helpTextColor);
+}
+
+.details strong {
+  color: var(--textColor);
+  font-weight: 650;
+}
+
+.email {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: var(--themeColor);
+  text-decoration: underline;
+  font-weight: 650;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+  text-underline-offset: 3px;
+}
+
+.email:focus-visible {
+  outline: 2px solid var(--themeColor);
+  outline-offset: 4px;
+}
+
+.card .hint {
+  margin-bottom: 0;
+  color: var(--helpTextColor);
+}
+
+@media (max-width: 600px) {
+  .card {
+    padding: 15px;
+  }
+
+  .details {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+}
+
+.archiveFacts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+
+  margin-bottom: 14px;
+}
+
+.archiveFacts > div {
+  padding: 12px;
+  border: 1px solid var(--borderColor);
+  border-radius: 4px;
+}
+
+.archiveFacts strong {
+  color: var(--themeColor);
+}
+
+.card .archiveFacts p {
+  margin: 7px 0 0;
+}
+
+.archiveButton {
+  margin-top: 12px;
+  padding: 10px 16px;
+  border: 1px solid var(--themeColor);
+  border-radius: 5px;
+  background: var(--inputBackgroundColor);
+  color: var(--textColor);
+  cursor: pointer;
+}
+
+.archiveButton:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.archiveButton:focus-visible {
+  outline: 2px solid var(--themeColor);
+  outline-offset: 3px;
+}
+
+.card .archiveStatus {
+  margin-top: 10px;
+}
+
+@media (max-width: 600px) {
+  .archiveFacts {
+    grid-template-columns: 1fr;
+  }
+}
