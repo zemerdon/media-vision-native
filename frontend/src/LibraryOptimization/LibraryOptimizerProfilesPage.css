@@ -1,0 +1,77 @@
+.profileList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  margin: 20px 0;
+}
+
+.profileSummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+
+  padding: 12px 16px;
+  border: 1px solid var(--borderColor);
+  border-radius: 4px;
+}
+
+.meta {
+  margin-top: 4px;
+  color: var(--helpTextColor);
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.editor {
+  margin-top: 24px;
+  padding: 16px;
+  border: 1px solid var(--borderColor);
+  border-radius: 4px;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+
+  margin: 16px 0;
+}
+
+.fields label,
+.checks label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fields input,
+.fields select {
+  padding: 8px;
+  max-width: 350px;
+  width: 100%;
+  border: 1px solid var(--inputBorderColor);
+  border-radius: 4px;
+  background: var(--inputBackgroundColor);
+  color: var(--textColor);
+}
+
+.checks {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  margin: 20px 0;
+}
+
+.checks label {
+  align-items: center;
+  flex-direction: row;
+}
