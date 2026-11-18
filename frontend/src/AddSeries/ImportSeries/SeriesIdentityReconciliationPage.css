@@ -1,0 +1,309 @@
+.intro { margin: 0 0 18px; }
+.intro h2 { margin: 0 0 10px; }
+.panel {
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  border: 1px solid var(--borderColor, #354b63);
+  border-radius: 5px;
+  background: var(--cardBackgroundColor, #16263a);
+}
+.panel h3 { margin: 0 0 7px; font-size: 14px; }
+.hint { color: var(--helpTextColor, #9fb2c5); font-size: 12px; line-height: 1.55; margin: 9px 0; }
+.controls { display: flex; flex-wrap: wrap; align-items: end; gap: 9px; margin: 8px 0; }
+.controls label, .sectionHeader label { display: flex; flex-direction: column; gap: 5px; min-width: 170px; font-size: 12px; }
+.controls input, .controls select, .sectionHeader select, .table select {
+  max-width: 100%; min-width: 130px; padding: 8px;
+  background: var(--inputBackgroundColor, #1f344b);
+  color: var(--textColor, #f0f5fb);
+  border: 1px solid var(--inputBorderColor, #4c6580);
+  border-radius: 4px;
+}
+.controls select { min-width: 280px; }
+.controls button, .panel button, .confirmPanel button {
+  padding: 8px 13px; border: 1px solid var(--borderColor, #4e6783);
+  border-radius: 4px; background: var(--inputBackgroundColor, #254059);
+  color: var(--textColor, #f0f5fb); cursor: pointer;
+}
+.controls button:disabled, .panel button:disabled, .confirmPanel button:disabled { opacity: .48; cursor: not-allowed; }
+.controls .primaryButton, .confirmPanel .primaryButton {
+  border-color: var(--themeColor, #49a9ef);
+  background: linear-gradient(120deg, #286aaf, #4c389f);
+}
+.controls .applyButton { border: 1px solid #aa77e8; background: linear-gradient(120deg, #593ba5, #9154c4); }
+.sectionHeader { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.stats { display: grid; grid-template-columns: repeat(5, minmax(80px,1fr)); gap: 7px; margin: 9px 0; }
+.stats div { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px; border: 1px solid var(--borderColor, #344b65); border-radius: 4px; }
+.stats strong { font-size: 18px; }
+.stats span { font-size: 11px; }
+.tableScroll { max-height: 600px; overflow: auto; border: 1px solid var(--borderColor, #344b65); }
+.table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12px; }
+.table th { position: sticky; top: 0; background: var(--inputBackgroundColor, #203650); z-index: 1; text-align: left; }
+.table td, .table th { vertical-align: top; padding: 7px 9px; border-bottom: 1px solid var(--borderColor, #344b65); overflow-wrap: anywhere; }
+.table td small, .history small { display: block; margin-top: 5px; color: var(--helpTextColor, #a5b4c6); }
+.table td select { width: 100%; margin-top: 7px; }
+.rowActions { display: flex; flex-direction: column; gap: 7px; align-items: start; }
+.history { max-height: 260px; overflow-y: auto; }
+.history > div { padding: 8px 0; border-bottom: 1px solid var(--borderColor, #344b65); }
+.confirmPanel { position: sticky; bottom: 9px; z-index: 6; padding: 14px 18px; border: 1px solid var(--themeColor, #47b5f0); border-radius: 5px; background: var(--cardBackgroundColor, #14293e); box-shadow: 0 0 16px #0008; }
+@media (max-width: 850px) {
+  .stats { grid-template-columns: repeat(3, 1fr); }
+  .table { min-width: 820px; }
+}
+
+.bulkProgress { width: 100%; height: 9px; background: var(--inputBackgroundColor, #21344b); border-radius: 8px; overflow: hidden; margin: 10px 0 3px; }
+.bulkProgressFill { height: 100%; background: linear-gradient(90deg, #338bce, #8355ca); transition: width 200ms ease; }
+
+/* Compact workspace: keep the evidence and actions, remove stacked whitespace. */
+.compactIntro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+  color: var(--helpTextColor, #a4b5c7);
+  font-size: 12px;
+  line-height: 1.45;
+  padding: 5px 2px 11px;
+}
+.compactIntro strong { color: var(--textColor, #f0f5fb); font-size: 14px; }
+.compactStats { margin: 8px 0; }
+.compactStats div { flex-direction: row; justify-content: center; gap: 8px; padding: 8px 6px; }
+.compactStats strong { font-size: 18px; }
+.compactStats span { font-size: 11px; }
+.inspectControls { display: grid; grid-template-columns: minmax(165px,1fr) minmax(280px,2.2fr) auto; align-items: end; }
+.inspectControls label { min-width: 0; }
+.inspectControls input, .inspectControls select { width: 100%; min-width: 0; }
+.inspectControls button { white-space: nowrap; }
+.inspectSummary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 17px;
+  font-size: 11px;
+  color: var(--helpTextColor, #9fb2c5);
+  margin: 4px 0 2px;
+}
+.inspectSummary strong { color: var(--textColor, #f0f5fb); }
+.yearEvidence {
+  font-size: 12px;
+  padding: 9px 12px;
+  margin: 8px 0;
+  border-left: 3px solid var(--themeColor, #49a9ef);
+  background: var(--inputBackgroundColor, #172d43);
+  line-height: 1.5;
+}
+.yearEvidence strong { color: var(--textColor, #f0f5fb); }
+.queueHeader { margin: 10px 0 3px; }
+.queueHeader button { font-weight: 600; }
+.historyDisclosure > summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 2px;
+}
+.historyDisclosure[open] > summary { margin-bottom: 10px; }
+.evidence { display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+@media (max-width: 1050px) {
+  .inspectControls { grid-template-columns: minmax(140px,1fr) minmax(235px,2fr); }
+  .inspectControls button { grid-column: 1 / -1; }
+}
+@media (max-width: 650px) {
+  .inspectControls { display: flex; flex-direction: column; align-items: stretch; }
+  .inspectControls label, .inspectControls button { width: 100%; }
+  .compactStats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .compactStats div { justify-content: flex-start; }
+}
+
+
+/* Compact, intentionally manual parent Series identity correction. */
+.inspectActions { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; }
+.inspectActions button { white-space: nowrap; }
+.inspectControls { grid-template-columns: minmax(165px,1fr) minmax(280px,2fr) auto; }
+.fixPanel {
+  padding: 12px 14px;
+  margin: 10px 0;
+  border: 1px solid var(--borderColor);
+  border-radius: 5px;
+  background: var(--cardBackgroundColor);
+}
+.fixControls { display: flex; align-items: end; gap: 9px; flex-wrap: wrap; }
+.fixControls label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1 1 240px;
+  min-width: 0;
+  font-size: 12px;
+}
+.fixControls input,
+.fixCandidate select {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--textColor, #f0f5fb);
+  background-color: var(--inputBackgroundColor, #1f344b);
+  border: 1px solid var(--inputBorderColor, #4c6580);
+  border-radius: 4px;
+  color-scheme: dark;
+}
+.fixControls input::placeholder { color: var(--helpTextColor, #9fb2c5); }
+.fixCandidate select option {
+  color: var(--textColor, #f0f5fb);
+  background-color: var(--inputBackgroundColor, #1f344b);
+}
+.fixCandidate {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-width: 100%;
+  margin: 10px 0;
+  font-size: 12px;
+}
+.fixPanel button {
+  appearance: none;
+  background: var(--inputBackgroundColor, #254059);
+  border: 1px solid var(--borderColor, #4e6783);
+  border-radius: 4px;
+  color: var(--textColor, #f0f5fb);
+  cursor: pointer;
+  font: inherit;
+  padding: 8px 13px;
+}
+.fixPanel button:disabled { opacity: .48; cursor: not-allowed; }
+.fixPanel .primaryButton {
+  border-color: var(--themeColor, #49a9ef);
+  background: linear-gradient(120deg, #286aaf, #4c389f);
+}
+.fixDecision { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.fixDecision button { white-space: nowrap; }
+@media (max-width: 650px) {
+  .fixControls, .fixDecision { flex-direction: column; align-items: stretch; }
+  /* In a column the desktop 240px flex-basis becomes HEIGHT and leaves a
+     huge gap between the search field and its button on Android. */
+  .fixControls label { flex: 0 0 auto; width: 100%; }
+  .fixControls button, .fixDecision button { width: 100%; }
+  .inspectActions { justify-content: stretch; }
+  .inspectActions button { flex: 1; }
+}
+
+
+/* The complete queue result row is the disclosure. Its expanded inspector
+   lives in a separate row so editing controls never toggle the parent. */
+.queueTable { min-width: 660px; }
+.queueTable th, .queueTable td { padding: 6px 9px; }
+.queueToggleRow {
+  cursor: pointer;
+}
+.queueToggleRow:hover {
+  background: var(--inputBackgroundColor, #203650);
+}
+.queueToggleRow:focus-visible {
+  outline: 2px solid var(--themeColor, #63b5f1);
+  outline-offset: -2px;
+}
+.queueTitle {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 0;
+  max-width: 100%;
+  color: var(--themeColor, #63b5f1);
+  text-align: left;
+  white-space: normal;
+  font-weight: 600;
+  line-height: 1.35;
+  gap: 8px;
+}
+.queueToggleRow:hover .queueTitle,
+.queueToggleRow:focus-visible .queueTitle {
+  text-decoration: underline;
+}
+.mobileQueueCounts { display: none !important; }
+.queueReason {
+  line-height: 1.4;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.queueFullReason {
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 0 0 7px;
+  color: var(--helpTextColor, #9fb2c5);
+}
+.inlineActions .primaryButton {
+  border-color: var(--themeColor, #49a9ef);
+  background: linear-gradient(120deg, #286aaf, #4c389f);
+}
+.queueExpandedRow td {
+  padding: 8px 10px;
+  background: var(--cardBackgroundColor, #17283a);
+}
+.inlineInspector { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.inlineInspector > .panel { margin-bottom: 0; }
+.inlineInspector .fixPanel { margin: 0; padding: 10px 12px; }
+.inlineActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.inlineActions .hint { margin: 0; }
+@media (max-width: 650px) {
+  /* The queue itself must fit the viewport. In the compact phone layout
+     show Series name, status and abbreviated counts; complete episode
+     totals remain in expanded details instead of forcing a 570px table. */
+  .queueTable { width: 100%; min-width: 0; table-layout: fixed; }
+  .queueTable th:first-child { width: 49%; }
+  .queueTable th:nth-child(2) { width: 51%; }
+  .queueTable th:nth-child(3),
+  .queueTable tbody tr:not(.queueExpandedRow) > td:nth-child(3) {
+    display: none;
+  }
+  .queueTable td, .queueTable th { padding: 6px; }
+  .queueTable .queueExpandedRow > td { width: 100%; padding: 7px; }
+  .queueTable .mobileQueueCounts { display: block !important; }
+  .queueTitle { overflow-wrap: anywhere; }
+  .inlineActions { flex-direction: column; align-items: stretch; }
+}
+
+/* Sidebar-matched neon outline chevrons and natural inline filter. */
+.queueFilterLabel {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px !important;
+  min-width: 0 !important;
+  font-size: 14px !important;
+  color: var(--helpTextColor, #b2c6d9);
+}
+.queueFilterLabel select { min-width: 170px; max-width: min(100%, 300px); }
+.neonQueueArrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 15px;
+  width: 15px;
+  height: 15px;
+}
+.neonQueueArrow::after {
+  display: block;
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  border-right: 1.5px solid #67c6ff;
+  border-bottom: 1.5px solid #67c6ff;
+  content: '';
+  filter: drop-shadow(0 0 3px rgba(45, 176, 255, 0.8));
+  transition: transform 180ms ease-in-out;
+  transform: rotate(-45deg);
+}
+.neonQueueArrowOpen::after {
+  transform: rotate(45deg);
+}
+@media (max-width: 650px) {
+  .queueFilterLabel { width: 100%; justify-content: flex-end; }
+  .queueFilterLabel select { flex: 1; min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .neonQueueArrow::after { transition: none; }
+}
