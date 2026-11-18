@@ -1,0 +1,25 @@
+.status {
+  flex: 0 1 auto;
+  align-self: center;
+  max-width: 420px;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.details {
+  position: relative;
+  margin-top: 4px;
+}
+
+.details summary {
+  cursor: pointer;
+  color: var(--linkColor);
+}
+
+.reasons {
+  max-height: 150px;
+  overflow: auto;
+  padding: 6px;
+  border: 1px solid var(--borderColor);
+}

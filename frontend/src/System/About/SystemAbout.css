@@ -1,0 +1,184 @@
+/* Media Vision System About: same flat, cyan-lined theme as System and MV API. */
+.container {
+  box-sizing: border-box;
+  margin: 0;
+  min-width: 0;
+  max-width: none;
+  width: 100%;
+  color: var(--textColor);
+}
+
+.intro {
+  padding: 4px 4px 12px;
+  border-bottom: 1px solid var(--borderColor);
+}
+
+.intro h2 {
+  margin: 0 0 5px;
+  color: var(--themeColor);
+  font-weight: 650;
+  font-size: 1.45em;
+}
+
+.intro p,
+.description {
+  margin: 0;
+  color: var(--helpTextColor);
+  line-height: 1.5;
+}
+
+.section {
+  margin: 0;
+  padding: 15px 4px 13px;
+}
+
+.section + .section {
+  border-top: 1px solid var(--borderColor);
+}
+
+.section h3 {
+  margin: 0 0 14px;
+  padding: 0 0 8px;
+  border-bottom: 1px solid var(--themeBlue, var(--themeColor));
+  color: var(--themeColor);
+  font-weight: 500;
+  font-size: 1.13em;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stat {
+  padding: 10px 12px;
+  min-width: 0;
+  border: 1px solid var(--borderColor);
+  border-radius: 5px;
+  background: var(--inputBackgroundColor);
+}
+
+.stat span,
+.stat small {
+  display: block;
+  color: var(--helpTextColor);
+  font-size: 0.85em;
+}
+
+.stat strong {
+  display: block;
+  margin: 6px 0 2px;
+  color: var(--textColor);
+  font-size: 1.2em;
+  overflow-wrap: anywhere;
+}
+
+.stat small {
+  margin-top: 5px;
+}
+
+.contacts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.contact,
+.credit {
+  padding: 4px 0 13px;
+  min-width: 0;
+  border-bottom: 1px solid var(--borderColor);
+}
+
+.contact h4,
+.credit h4 {
+  margin: 0 0 8px;
+  color: var(--themeColor);
+  font-weight: 650;
+  font-size: 1em;
+}
+
+.contact p,
+.credit p {
+  margin: 0 0 11px;
+  color: var(--textColor);
+  line-height: 1.5;
+}
+
+.contactLink {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  max-width: 100%;
+  border: 1px solid var(--themeColor);
+  border-radius: 5px;
+  background: var(--inputBackgroundColor);
+  color: var(--themeColor);
+  text-decoration: none;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  gap: 9px;
+}
+
+.contactLink:hover {
+  background: var(--cardBackgroundColor);
+  color: var(--textColor);
+  text-decoration: none;
+}
+
+.contactLink:focus-visible {
+  outline: 2px solid var(--themeColor);
+  outline-offset: 3px;
+}
+
+.section .hint {
+  margin: 12px 0 0;
+  color: var(--helpTextColor);
+  font-size: 0.9em;
+  line-height: 1.5;
+}
+
+/* The Sonarr and Radarr credits follow the same compact themed columns. */
+.credits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+
+  margin-top: 14px;
+}
+
+@media (max-width: 760px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stat:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .contacts,
+  .credits {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  .stat:last-child {
+    grid-column: auto;
+  }
+
+  .section {
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  .contactLink {
+    width: 100%;
+  }
+}

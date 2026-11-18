@@ -1,0 +1,40 @@
+/* Safe, full-length, styled Markdown/HTML release notes in both Core UIs. */
+.container {
+  overflow-x: hidden;
+  overflow-y: auto;
+  margin: 7px 0;
+  max-height: min(52vh, 440px);
+  color: var(--textColor, #e7f4ff);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.heading {
+  margin: 13px 0 7px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--borderColor, #2e536e);
+  color: var(--themeColor, #64d1ff);
+  font-weight: 650;
+  font-size: 1.06em;
+}
+
+.notes {
+  margin: 6px 0 12px;
+  padding-left: 23px;
+  list-style: disc;
+}
+
+.notes li {
+  margin: 5px 0;
+  padding-left: 2px;
+}
+
+.paragraph {
+  margin: 6px 0 10px;
+}
+
+.container code {
+  overflow-wrap: anywhere;
+
+  color: var(--themeColor, #64d1ff);
+}
