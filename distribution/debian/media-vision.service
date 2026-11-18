@@ -1,0 +1,16 @@
+[Unit]
+Description=Media Vision Service
+After=network.target
+
+[Service]
+Type=simple
+User=media-vision
+Group=media-vision
+UMask=002
+ExecStart=/opt/media-vision/MediaVision -nobrowser -data=/var/lib/media-vision
+TimeoutStopSec=20
+KillMode=process
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

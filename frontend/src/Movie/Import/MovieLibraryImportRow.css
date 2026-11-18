@@ -1,0 +1,47 @@
+/* Scoped to Library Import. Movie row height and global table density stay unchanged. */
+.folderTitle {
+  display: block;
+  overflow: hidden;
+  min-width: 0;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.searchInput {
+  composes: input from '~Components/Form/TextInput.css';
+
+  overflow: hidden;
+  min-width: 0;
+  max-width: 100%;
+
+  width: 100%;
+  text-overflow: ellipsis;
+}
+
+.matchSelect,
+.profileSelect {
+  composes: select from '~Components/Form/SelectInput.css';
+
+  overflow: hidden;
+  min-width: 0;
+  max-width: 100%;
+
+  width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.searchControl,
+.matchControl {
+  overflow: hidden;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.notice {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

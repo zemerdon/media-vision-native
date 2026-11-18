@@ -1,0 +1,26 @@
+.handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 12px;
+  padding: 6px;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.handle:active {
+  cursor: grabbing;
+}
+
+:global(tr[data-dragging-root='true']) {
+  position: relative;
+  z-index: 10;
+  outline: 1px solid var(--themeColor, #3ac5f5);
+  box-shadow: 0 0 9px rgba(57, 209, 255, .35);
+  background: var(--cardBackgroundColor, #182840);
+  transition: none;
+}
+:global(tr[data-root-folder-id]:not([data-dragging-root])) {
+  transition: transform 120ms ease;
+}
