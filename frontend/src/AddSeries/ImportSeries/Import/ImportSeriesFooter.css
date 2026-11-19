@@ -1,0 +1,22 @@
+/* Series buttons use the same top control strip as Movies. */
+.importButton {
+  composes: button from '~Components/Link/SpinnerButton.css';
+
+  height: 35px;
+}
+
+.loadingButton {
+  composes: importButton;
+
+  margin-left: 0;
+}
+
+.loading {
+  composes: loading from '~Components/Loading/LoadingIndicator.css';
+
+  margin: 0;
+}
+
+.importError {
+  margin-left: 8px;
+}
