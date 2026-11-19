@@ -1,0 +1,15 @@
+using MediaVision.Core.Tv;
+
+namespace MediaVision.Core.Notifications
+{
+    public class SeriesAddMessage
+    {
+        public string Message { get; set; }
+        public Series Series { get; set; }
+
+        public override string ToString()
+        {
+            return Message;
+        }
+    }
+}
