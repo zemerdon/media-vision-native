@@ -1,0 +1,256 @@
+/* Compact native Media Vision backup component selector and activity. */
+.panel {
+  box-sizing: border-box;
+  margin: 0 0 18px;
+  padding: 12px 8px 17px;
+  min-width: 0;
+  border-bottom: 1px solid var(--borderColor);
+  color: var(--textColor);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.heading h2,
+.restoreBox h3 {
+  margin: 0;
+  color: var(--themeColor);
+  font-weight: 400;
+  font-size: 1.24em;
+}
+
+.panel button {
+  padding: 5px 12px;
+  min-height: var(--mv-control-height);
+  border: 1px solid var(--themeColor);
+  border-radius: 4px;
+  background: var(--inputBackgroundColor);
+  color: var(--textColor);
+  cursor: pointer;
+}
+
+.panel button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.panel button:hover:not(:disabled) {
+  background: var(--cardBackgroundColor);
+}
+
+.description,
+.space,
+.warning,
+.restoreBox p {
+  margin: 8px 0 12px;
+  color: var(--helpTextColor);
+  line-height: 1.5;
+}
+
+.componentList {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+.component {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 10px 7px;
+  min-width: 0;
+  border-bottom: 1px solid var(--borderColor);
+  color: var(--themeColor);
+  font-weight: 400;
+  font-size: 1em;
+  gap: 12px;
+}
+
+.component input {
+  flex: 0 0 auto;
+}
+
+.component .label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.nested {
+  padding-left: 27px;
+}
+
+.measure {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 140px;
+  color: var(--textColor);
+  text-align: right;
+  font-size: 0.9em;
+  gap: 7px;
+}
+
+.measure > div {
+  margin: 0;
+}
+
+.estimate {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin: 12px 0 3px;
+  padding: 11px 12px;
+  border: 1px solid var(--themeColor);
+  border-radius: 4px;
+  gap: 12px;
+}
+
+.estimate small {
+  display: block;
+  margin-top: 3px;
+  color: var(--helpTextColor);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 14px 0;
+  gap: 10px;
+}
+
+.hidden {
+  display: none;
+}
+
+.progressBox,
+.restoreBox {
+  margin: 14px 0;
+  padding: 12px;
+  border: 1px solid var(--borderColor);
+  border-radius: 4px;
+}
+
+.progressBox .heading > div {
+  margin: 0;
+}
+
+.progress {
+  margin-top: 12px;
+  width: 100%;
+  height: 12px;
+  border: 1px solid var(--themeColor);
+  border-radius: 4px;
+  background: var(--inputBackgroundColor);
+  accent-color: var(--themeColor);
+}
+
+.progress::-webkit-progress-bar {
+  background: var(--inputBackgroundColor);
+}
+
+.progress::-webkit-progress-value {
+  background: var(--themeColor);
+}
+
+.activityMeta {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  gap: 10px;
+}
+
+.activity {
+  overflow: auto;
+  margin: 10px 0 0;
+  padding-left: 20px;
+  max-height: 200px;
+  color: var(--helpTextColor);
+  line-height: 1.55;
+}
+
+.notice {
+  margin: 8px 0;
+  padding: 8px;
+  border-left: 3px solid var(--themeColor);
+  color: var(--textColor);
+}
+
+.error {
+  margin: 8px 0;
+  color: var(--dangerColor);
+}
+
+.warning {
+  font-size: 0.9em;
+}
+
+@media (max-width: 650px) {
+  .component {
+    flex-wrap: wrap;
+  }
+
+  .measure {
+    justify-content: flex-start;
+    flex: 1 0 100%;
+    padding-left: 24px;
+    text-align: left;
+  }
+
+  .estimate {
+    flex-direction: column;
+  }
+}
+
+
+/* Unavailable choices stay visible and legible, but cannot be selected. */
+.unavailable {
+  opacity: 0.52;
+}
+
+.unavailable input,
+.unavailable select {
+  cursor: not-allowed;
+}
+
+.panel select,
+.panel .filePicker {
+  padding: 6px 8px;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--inputBorderColor);
+  border-radius: 4px;
+  background: var(--inputBackgroundColor);
+  color: var(--textColor);
+}
+
+.panel select:disabled,
+.panel .filePicker:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+/* A disabled option stays in the layout, visibly grey until selectable. */
+.component:has(input:disabled) {
+  opacity: 0.52;
+}
+
+.sizePair {
+  display: flex;
+  align-items: flex-end;
+  flex-direction: column;
+  white-space: nowrap;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 650px) {
+  .sizePair {
+    align-items: flex-start;
+    white-space: normal;
+  }
+}

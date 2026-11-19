@@ -1,0 +1,14 @@
+.steps {
+  margin-top: 20px;
+}
+
+.step {
+  display: flex;
+  margin-bottom: 10px;
+  font-size: $largeFontSize;
+  line-height: 20px;
+}
+
+.stepState {
+  margin-right: 8px;
+}
