@@ -1,0 +1,95 @@
+$hoverScale: 1.03;
+
+.card {
+  overflow: hidden;
+  border-radius: 4px;
+  background-color: var(--seriesBackgroundColor);
+  box-shadow: 0 1px 3px var(--black);
+  transition: transform 150ms ease, box-shadow 150ms ease;
+
+  &:hover {
+    z-index: 2;
+    box-shadow: 0 0 12px var(--black);
+    transform: scale($hoverScale);
+
+    .controls {
+      opacity: 0.95;
+    }
+  }
+}
+
+.posterContainer {
+  position: relative;
+  aspect-ratio: 170 / 250;
+
+  background-color: var(--seriesBackgroundColor);
+}
+
+.posterLink {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.poster {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.controls {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  display: flex;
+  justify-content: center;
+  border-radius: 4px;
+  background-color: rgba(40, 43, 53, 0.92);
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.action {
+  color: var(--white);
+}
+
+.monitoredStatus,
+.unmonitoredStatus {
+  height: 3px;
+}
+
+.monitoredStatus {
+  background-color: var(--successColor);
+}
+
+.unmonitoredStatus {
+  background-color: var(--gray);
+}
+
+.title {
+  display: block;
+  overflow: hidden;
+  padding: 8px 8px 2px;
+  color: var(--textColor);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+
+  &:hover {
+    color: var(--linkHoverColor);
+    text-decoration: none;
+  }
+}
+
+.info {
+  overflow: hidden;
+  padding: 0 8px 6px;
+  color: var(--helpTextColor);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: $smallFontSize;
+}
