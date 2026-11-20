@@ -1,0 +1,199 @@
+.intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 10px 0 14px;
+  border-bottom: 1px solid var(--borderColor);
+  gap: 10px;
+}
+
+.intro h2 {
+  margin: 0 0 6px;
+  color: var(--themeColor);
+  font-size: 17px;
+}
+
+.intro p {
+  margin: 0;
+  max-width: 860px;
+  color: var(--helpTextColor);
+  line-height: 1.5;
+}
+
+.backLink, .panel button, .confirmPanel button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  border: 1px solid var(--themeColor);
+  border-radius: 5px;
+  background: var(--inputBackgroundColor);
+  color: var(--textColor);
+  text-decoration: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.backLink:hover, .panel button:hover:not(:disabled), .confirmPanel button:hover:not(:disabled) {
+  background: #1a5475;
+}
+
+.panel button:disabled, .confirmPanel button:disabled {
+  opacity: .48;
+  cursor: not-allowed;
+}
+
+.backLink:focus-visible, .panel button:focus-visible, .confirmPanel button:focus-visible,
+.controls select:focus-visible {
+  outline: 2px solid var(--themeColor);
+  outline-offset: 2px;
+}
+
+.panel {
+  margin: 13px 0;
+  padding: 12px;
+  border: 1px solid var(--borderColor);
+  border-radius: 5px;
+}
+
+.panelHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--borderColor);
+  color: var(--textColor);
+}
+
+.panelHead strong {
+  font-size: 14px;
+}
+
+.panelHead span {
+  color: var(--helpTextColor);
+  font-size: 12px;
+}
+
+.helper {
+  margin: 9px 0;
+  color: var(--helpTextColor);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.controls, .actions {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 9px;
+
+  margin: 10px 0;
+}
+
+.controls label {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 230px;
+  gap: 5px;
+}
+
+.controls select {
+  padding: 8px;
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--borderColor);
+  border-radius: 5px;
+  background: var(--inputBackgroundColor);
+  color: var(--textColor);
+}
+
+.panel .primaryButton, .confirmPanel .primaryButton {
+  border-color: var(--themeColor);
+  background: linear-gradient(120deg, #176ca9, #235a8d);
+}
+
+.tableScroll {
+  overflow: auto;
+  max-height: 560px;
+  border: 1px solid var(--borderColor);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--inputBackgroundColor);
+  text-align: left;
+}
+
+.table td, .table th {
+  padding: 9px 8px;
+  border-bottom: 1px solid var(--borderColor);
+  vertical-align: top;
+}
+
+.table td small {
+  display: block;
+  margin-top: 4px;
+  max-width: 340px;
+  color: var(--helpTextColor);
+}
+
+.verified {
+  color: #62d6aa;
+  font-weight: 600;
+}
+
+.review {
+  color: var(--themeColor);
+  font-weight: 600;
+}
+
+.historyRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--borderColor);
+  gap: 8px;
+}
+
+.confirmPanel {
+  position: sticky;
+  bottom: 9px;
+  z-index: 5;
+  padding: 13px;
+  border: 1px solid var(--themeColor);
+  background: var(--cardBackgroundColor);
+  box-shadow: 0 0 16px #0008;
+}
+
+.confirmPanel h3 {
+  margin: 0 0 8px;
+}
+
+@media (max-width: 740px) {
+  .table {
+    min-width: 720px;
+  }
+
+  .controls label {
+    flex-basis: 100%;
+  }
+
+  .controls button {
+    flex: 1;
+  }
+}

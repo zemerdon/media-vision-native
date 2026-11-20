@@ -1,0 +1,46 @@
+.toolbarButton {
+  composes: link from '~Components/Link/Link.css';
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 $toolbarButtonWidth;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 4px 1px;
+  min-height: var(--mv-toolbar-height);
+  width: $toolbarButtonWidth;
+  text-align: center;
+  line-height: normal;
+  gap: 2px;
+
+  &:hover {
+    color: var(--toobarButtonHoverColor);
+  }
+
+  &.isDisabled {
+    color: var(--disabledColor);
+  }
+}
+
+.isDisabled {
+  color: var(--disabledColor);
+}
+
+.labelContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 24px;
+  width: 100%;
+}
+
+.label {
+  padding: 0 3px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+
+  color: var(--toolbarLabelColor);
+  font-size: $extraSmallFontSize;
+  line-height: calc($extraSmallFontSize + 1px);
+}
