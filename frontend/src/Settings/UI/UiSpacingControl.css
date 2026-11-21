@@ -1,0 +1,81 @@
+.control {
+  padding: 12px;
+  min-width: 0;
+  border: 1px solid var(--borderColor);
+  border-radius: 4px;
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.label {
+  font-weight: 600;
+}
+
+.value {
+  flex: 0 0 auto;
+  color: var(--textColor);
+  font-variant-numeric: tabular-nums;
+}
+
+.inputRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  margin-top: 8px;
+}
+
+.slider {
+  flex: 1 1 auto;
+  min-width: 36px;
+  cursor: pointer;
+}
+
+.number {
+  padding: 5px;
+  min-width: 62px;
+  width: 62px;
+  border: 1px solid var(--inputBorderColor);
+  border-radius: 4px;
+  background-color: var(--inputBackgroundColor);
+  color: var(--textColor);
+  text-align: center;
+}
+
+.reset {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  border: 1px solid var(--inputBorderColor);
+  border-radius: 4px;
+  background-color: var(--inputBackgroundColor);
+  color: var(--textColor);
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+}
+
+.description {
+  margin: 6px 0 0;
+  color: var(--textColor);
+  font-size: 12px;
+  line-height: 1.4;
+  opacity: 0.75;
+}
+
+@media only screen and (max-width: 420px) {
+  .inputRow {
+    flex-wrap: wrap;
+  }
+
+  .slider {
+    flex-basis: 100%;
+  }
+}
