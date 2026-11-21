@@ -1,0 +1,86 @@
+using System;
+using System.Collections.Generic;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Dapper;
+using MediaVision.Common.Extensions;
+using MediaVision.Common.Reflection;
+using MediaVision.Common.Serializer;
+using MediaVision.Core.Datastore;
+using MediaVision.Core.Messaging.Events;
+
+namespace MediaVision.Core.ThingiProvider
+{
+    public class ProviderRepository<TProviderDefinition> : BasicRepository<TProviderDefinition>, IProviderRepository<TProviderDefinition>
+        where TProviderDefinition : ProviderDefinition, new()
+    {
+        protected readonly JsonSerializerOptions _serializerSettings;
+
+        protected ProviderRepository(IMainDatabase database, IEventAggregator eventAggregator)
+            : base(database, eventAggregator)
+        {
+            var serializerSettings = new JsonSerializerOptions
+            {
+                AllowTrailingCommas = true,
+                DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+                PropertyNameCaseInsensitive = true,
+                DictionaryKeyPolicy = JsonNamingPolicy.CamelCase,
+                PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+                WriteIndented = true
+            };
+
+            serializerSettings.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, true));
+            serializerSettings.Converters.Add(new STJTimeSpanConverter());
+            serializerSettings.Converters.Add(new STJUtcConverter());
+
+            _serializerSettings = serializerSettings;
+        }
+
+        // Movie repositories may resolve legacy persisted contracts to Movie-owned
+        // types. Series and other providers retain the original resolution path.
+        protected virtual Type ResolveConfigType(TProviderDefinition definition)
+        {
+            return typeof(IProviderConfig).Assembly.FindTypeByName(definition.ConfigContract);
+        }
+
+        protected virtual string NormalizeSettingsJson(TProviderDefinition definition, string json)
+        {
+            return json;
+        }
+
+        protected override List<TProviderDefinition> Query(SqlBuilder builder)
+        {
+            var type = typeof(TProviderDefinition);
+            var sql = builder.Select(type).AddSelectTemplate(type);
+
+            var results = new List<TProviderDefinition>();
+
+            using (var conn = _database.OpenConnection())
+            using (var reader = conn.ExecuteReader(sql.RawSql, sql.Parameters))
+            {
+                var parser = reader.GetRowParser<TProviderDefinition>(typeof(TProviderDefinition));
+                var settingsIndex = reader.GetOrdinal(nameof(ProviderDefinition.Settings));
+
+                while (reader.Read())
+                {
+                    var body = reader.IsDBNull(settingsIndex) ? null : reader.GetString(settingsIndex);
+                    var item = parser(reader);
+                    var impType = ResolveConfigType(item);
+
+                    if (body.IsNullOrWhiteSpace() || impType == null)
+                    {
+                        item.Settings = NullConfig.Instance;
+                    }
+                    else
+                    {
+                        item.Settings = (IProviderConfig)JsonSerializer.Deserialize(NormalizeSettingsJson(item, body), impType, _serializerSettings);
+                    }
+
+                    results.Add(item);
+                }
+            }
+
+            return results;
+        }
+    }
+}
