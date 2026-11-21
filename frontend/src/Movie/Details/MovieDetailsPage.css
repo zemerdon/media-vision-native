@@ -1,0 +1,148 @@
+.hero {
+  position: relative;
+  display: flex;
+  padding: 30px;
+  min-height: 470px;
+  border-radius: 4px;
+  background-color: var(--seriesBackgroundColor);
+  background-position: center;
+  background-size: cover;
+  box-shadow: 0 1px 4px var(--black);
+  gap: 28px;
+}
+
+.posterColumn {
+  flex: 0 0 250px;
+}
+
+.poster {
+  display: block;
+  max-width: 100%;
+  width: 250px;
+  border-radius: 4px;
+  box-shadow: 0 2px 12px var(--black);
+}
+
+.details {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--textColor);
+}
+
+.title {
+  margin: 0 0 8px;
+  color: var(--white);
+  font-weight: 400;
+  font-size: 42px;
+  line-height: 1.1;
+}
+
+.year {
+  color: var(--helpTextColor);
+  font-size: 28px;
+}
+
+.metadata {
+  margin-bottom: 12px;
+  color: var(--offWhite);
+  font-size: 16px;
+}
+
+.separator {
+  padding: 0 8px;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  margin-bottom: 18px;
+}
+
+.badge {
+  padding: 5px 9px;
+  border-radius: 4px;
+  background-color: rgba(70, 74, 85, 0.88);
+  color: var(--white);
+}
+
+.overview {
+  margin-bottom: 24px;
+  max-width: 980px;
+  color: var(--offWhite);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.settingRow {
+  display: flex;
+  align-items: center;
+  margin: 12px 0;
+  max-width: 680px;
+}
+
+.settingLabel {
+  flex: 0 0 170px;
+  font-weight: 600;
+}
+
+.settingValue {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.path {
+  margin-top: 18px;
+  overflow-wrap: anywhere;
+}
+
+.links {
+  margin-top: 12px;
+}
+
+@media only screen and (max-width: $breakpointSmall) {
+  .hero {
+    align-items: center;
+    flex-direction: column;
+    padding: 18px;
+    gap: 18px;
+  }
+
+  .posterColumn {
+    flex-basis: auto;
+  }
+
+  .poster {
+    width: 190px;
+  }
+
+  .details {
+    width: 100%;
+  }
+
+  .title {
+    text-align: center;
+    font-size: 30px;
+  }
+
+  .year {
+    font-size: 22px;
+  }
+
+  .metadata,
+  .badges {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .settingRow {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .settingLabel {
+    flex-basis: auto;
+  }
+}

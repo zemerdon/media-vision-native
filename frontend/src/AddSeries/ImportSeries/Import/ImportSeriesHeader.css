@@ -1,0 +1,83 @@
+.folder {
+  composes: headerCell from '~Components/Table/VirtualTableHeaderCell.css';
+
+  flex: 0 0 var(--mv-series-folder-width);
+  min-width: 0;
+}
+
+.monitor {
+  composes: headerCell from '~Components/Table/VirtualTableHeaderCell.css';
+
+  flex: 0 0 var(--mv-series-monitor-width);
+  min-width: 0;
+}
+
+.qualityProfile {
+  composes: headerCell from '~Components/Table/VirtualTableHeaderCell.css';
+
+  flex: 0 0 var(--mv-series-qualityProfileId-width);
+  min-width: 0;
+}
+
+.seriesType {
+  composes: headerCell from '~Components/Table/VirtualTableHeaderCell.css';
+
+  flex: 0 0 var(--mv-series-seriesType-width);
+  min-width: 0;
+}
+
+.seasonFolder {
+  composes: headerCell from '~Components/Table/VirtualTableHeaderCell.css';
+
+  flex: 0 0 var(--mv-series-seasonFolder-width);
+  min-width: 0;
+}
+
+.search {
+  composes: headerCell from '~Components/Table/VirtualTableHeaderCell.css';
+
+  flex: 0 0 var(--mv-series-search-width);
+  min-width: 0;
+}
+
+.match {
+  composes: headerCell from '~Components/Table/VirtualTableHeaderCell.css';
+
+  flex: 0 0 var(--mv-series-match-width);
+  min-width: 0;
+}
+
+.detailsIcon {
+  margin-left: 8px;
+}
+
+/* Centre every resize pair on one fixed-height header line, including
+ * Series Type / Season Folder when their labels would otherwise wrap. */
+.columnLabel {
+  display: grid;
+  align-items: center;
+  min-width: 0;
+  min-height: 28px;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: 3px;
+}
+
+.columnText {
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.columnLabel > span {
+  margin-left: 0;
+  gap: 2px;
+}
+
+.columnLabel button {
+  width: 19px;
+  height: 22px;
+}
