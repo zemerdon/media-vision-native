@@ -1,0 +1,122 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using MediaVision.Core.MetadataSource.Tmdb;
+using MediaVision.Core.Movies;
+
+namespace MediaVision.Core.MetadataSource.Imdb
+{
+    public class ImdbMovieMetadataProvider : IMovieMetadataProvider
+    {
+        private static readonly HashSet<string> SupportedMovieTypes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "movie",
+            "tvMovie",
+            "video",
+            "short",
+            "tvShort",
+            "tvSpecial"
+        };
+
+        private readonly IMovieImdbMetadataLookup _lookup;
+        private readonly ITmdbMovieMetadataLookup _tmdbArtworkLookup;
+        private readonly IMovieMetadataPreferencesService _moviePreferences;
+
+        public ImdbMovieMetadataProvider(
+            IMovieImdbMetadataLookup lookup,
+            ITmdbMovieMetadataLookup tmdbArtworkLookup,
+            IMovieMetadataPreferencesService moviePreferences)
+        {
+            _lookup = lookup;
+            _tmdbArtworkLookup = tmdbArtworkLookup;
+            _moviePreferences = moviePreferences;
+        }
+
+        public MovieMetadataSource Source => MovieMetadataSource.Imdb;
+
+        public Movie GetMovieInfo(Movie movie)
+        {
+            var imdbId = Parser.Parser.NormalizeImdbId(movie.ImdbId?.Trim().ToLowerInvariant());
+            if (imdbId == null)
+            {
+                throw new MovieNotFoundException("A valid IMDb ID is required for an IMDb-owned Movie");
+            }
+
+            // IMDb owns all metadata on this path. A private IMDb API
+            // outage does not authorize switching data ownership to TMDb
+            // under an IMDb label. Existing Movie records are preserved by
+            // the refresh service and may be retried after recovery.
+            var title = _lookup.GetTitle(imdbId);
+            if (title == null)
+            {
+                throw new MovieNotFoundException($"IMDb Movie {imdbId} was not found");
+            }
+
+            if (!SupportedMovieTypes.Contains(title.TitleType))
+            {
+                throw new MovieNotFoundException($"IMDb title {imdbId} is not a supported Movie title");
+            }
+
+            var alternateTitles =
+                _lookup.GetAlternateTitles(imdbId) ??
+                new List<ImdbAlternateTitleEntry>();
+
+            var mappedMovie = new Movie
+            {
+                ImdbId = ImdbTsvReader.FormatTconst(title.Tconst),
+                MetadataSource = MovieMetadataSource.Imdb,
+                Title = !string.IsNullOrWhiteSpace(title.PrimaryTitle)
+                    ? title.PrimaryTitle : title.OriginalTitle,
+                OriginalTitle = title.OriginalTitle,
+                Year = title.StartYear,
+                Runtime = title.RuntimeMinutes,
+                Genres = title.Genres ?? new List<string>(),
+                AlternateTitles = alternateTitles
+                    .Where(alternate => !string.IsNullOrWhiteSpace(alternate.Title))
+                    .Select(alternate => new MovieAlternateTitle
+                    {
+                        Ordering = alternate.Ordering,
+                        Title = alternate.Title,
+                        Region = alternate.Region,
+                        Language = alternate.Language,
+                        Types = alternate.Types,
+                        Attributes = alternate.Attributes,
+                        IsOriginalTitle = alternate.IsOriginalTitle
+                    })
+                    .ToList()
+            };
+
+            var rating = _lookup.GetRating(imdbId);
+            if (rating != null)
+            {
+                mappedMovie.ImdbRating = rating.AverageRating;
+                mappedMovie.ImdbVotes = rating.NumVotes;
+            }
+
+            // IMDb owns the metadata. MVArtwork is separately supplied by
+            // the authenticated MV API artwork pipeline. If the operator has
+            // selected native TMDb artwork instead, borrow ONLY artwork
+            // from a canonical IMDb-ID match, never any TMDb metadata.
+            var settings = _moviePreferences.Get() ?? new MovieMetadataPreferences();
+            if (settings.ArtworkSource == "tmdb" && settings.TmdbEnabled)
+            {
+                try
+                {
+                    var artwork = _tmdbArtworkLookup.GetByImdbId(imdbId);
+                    if (artwork != null &&
+                        Parser.Parser.NormalizeImdbId(artwork.ImdbId) == imdbId)
+                    {
+                        mappedMovie.TmdbId = artwork.TmdbId;
+                        mappedMovie.Images = artwork.Images;
+                    }
+                }
+                catch (TmdbMetadataServiceException)
+                {
+                    // Optional artwork cannot make IMDb metadata unavailable.
+                }
+            }
+
+            return mappedMovie;
+        }
+    }
+}
