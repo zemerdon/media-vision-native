@@ -1,0 +1,27 @@
+.hasFileBrowser {
+  composes: input from '~./AutoSuggestInput.css';
+  composes: hasButton from '~Components/Form/Input.css';
+}
+
+.inputWrapper {
+  display: flex;
+  align-items: flex-start;
+}
+
+.pathMatch {
+  font-weight: bold;
+}
+
+.fileBrowserButton {
+  composes: button from '~./FormInputButton.css';
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--mv-control-height);
+  height: var(--mv-control-height);
+}
+
+.fileBrowserMiddleButton {
+  composes: middleButton from '~./FormInputButton.css';
+}
