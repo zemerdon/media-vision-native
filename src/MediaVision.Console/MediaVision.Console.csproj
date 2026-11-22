@@ -1,0 +1,15 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net10.0</TargetFrameworks>
+
+    <ApplicationIcon>..\MediaVision.Host\MediaVision.ico</ApplicationIcon>
+  </PropertyGroup>
+  <PropertyGroup Condition="!$(RuntimeIdentifier.StartsWith('win'))">
+    <AssemblyName>MediaVision</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MediaVision.Host\MediaVision.Host.csproj" />
+    <ProjectReference Include="..\MediaVision.RuntimePatches\MediaVision.RuntimePatches.csproj" />
+  </ItemGroup>
+</Project>
