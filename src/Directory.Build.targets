@@ -1,0 +1,31 @@
+<Project>
+  <!-- Usability-first release candidates must not deploy the archived
+       Library Optimizer or apply its source-only migrations 275/276.
+       Default development builds retain the parked source unchanged. -->
+  <PropertyGroup Condition="'$(MediaVisionWithoutParkedOptimizer)' == 'true'">
+    <DefineConstants>$(DefineConstants);MEDIA_VISION_WITHOUT_PARKED_OPTIMIZER</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(MediaVisionWithoutParkedOptimizer)' == 'true' and '$(MSBuildProjectName)' == 'MediaVision.Core'">
+    <Compile Remove="LibraryOptimization/**/*.cs" />
+    <Compile Remove="Datastore/Migration/275_add_library_optimizer_profiles.cs" />
+    <Compile Remove="Datastore/Migration/276_add_library_optimizer_queues.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MediaVisionWithoutParkedOptimizer)' == 'true' and '$(MSBuildProjectName)' == 'MediaVision.Api.V3'">
+    <Compile Remove="LibraryOptimization/**/*.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MediaVisionWithoutParkedOptimizer)' == 'true' and '$(MSBuildProjectName)' == 'MediaVision.Core.Test'">
+    <Compile Remove="LibraryOptimization/**/*.cs" />
+    <Compile Remove="Datastore/Migration/275_add_library_optimizer_profilesFixture.cs" />
+    <Compile Remove="Datastore/Migration/276_add_library_optimizer_queuesFixture.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MediaVisionWithoutParkedOptimizer)' == 'true' and '$(MSBuildProjectName)' == 'MediaVision.Api.Test'">
+    <Compile Remove="v3/LibraryOptimization/**/*.cs" />
+  </ItemGroup>
+  <!-- Never package the parked Library Optimizer by omitting a build flag. -->
+  <Target Name="RequireUsabilityReleaseIsolation" BeforeTargets="PublishAllRids"
+          Condition="'$(MediaVisionWithoutParkedOptimizer)' != 'true'">
+    <Error Text="Media Vision release packaging requires -p:MediaVisionWithoutParkedOptimizer=true while Library Optimizer migrations 275/276 remain parked." />
+  </Target>
+  <Import Project="Targets/PublishAllRids.targets" />
+  <Import Project="Targets/CopyRuntimes.targets" />
+</Project>
