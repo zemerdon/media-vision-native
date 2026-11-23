@@ -1,0 +1,8 @@
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--borderColor);
+  gap: 16px;
+}
