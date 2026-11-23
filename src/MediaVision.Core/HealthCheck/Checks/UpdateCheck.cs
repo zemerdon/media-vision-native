@@ -1,0 +1,95 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using MediaVision.Common.Disk;
+using MediaVision.Common.EnvironmentInfo;
+using MediaVision.Common.Extensions;
+using MediaVision.Core.Configuration;
+using MediaVision.Core.Configuration.Events;
+using MediaVision.Core.Localization;
+using MediaVision.Core.Update;
+
+namespace MediaVision.Core.HealthCheck.Checks
+{
+    [CheckOn(typeof(ConfigFileSavedEvent))]
+    public class UpdateCheck : HealthCheckBase
+    {
+        private readonly IDiskProvider _diskProvider;
+        private readonly IAppFolderInfo _appFolderInfo;
+        private readonly IConfigFileProvider _configFileProvider;
+        private readonly IOsInfo _osInfo;
+
+        public UpdateCheck(IDiskProvider diskProvider,
+                           IAppFolderInfo appFolderInfo,
+                           IConfigFileProvider configFileProvider,
+                           IOsInfo osInfo,
+                           ILocalizationService localizationService)
+            : base(localizationService)
+        {
+            _diskProvider = diskProvider;
+            _appFolderInfo = appFolderInfo;
+            _configFileProvider = configFileProvider;
+            _osInfo = osInfo;
+        }
+
+        public override HealthCheck Check()
+        {
+            var startupFolder = _appFolderInfo.StartUpFolder;
+            var uiFolder = Path.Combine(startupFolder, "UI");
+
+            if (_configFileProvider.UpdateAutomatically &&
+                _configFileProvider.UpdateMechanism == UpdateMechanism.BuiltIn &&
+                !_osInfo.IsDocker)
+            {
+                if (OsInfo.IsOsx && startupFolder.GetAncestorFolders().Contains("AppTranslocation"))
+                {
+                    return new HealthCheck(GetType(),
+                        HealthCheckResult.Error,
+                        HealthCheckReason.UpdateStartupTranslocation,
+                        _localizationService.GetLocalizedString(
+                            "UpdateStartupTranslocationHealthCheckMessage",
+                            new Dictionary<string, object>
+                            {
+                                { "startupFolder", startupFolder }
+                            }),
+                        "#cannot-install-update-because-startup-folder-is-in-an-app-translocation-folder.");
+                }
+
+                if (!_diskProvider.FolderWritable(startupFolder))
+                {
+                    return new HealthCheck(GetType(),
+                        HealthCheckResult.Error,
+                        HealthCheckReason.UpdateStartupNotWritable,
+                        _localizationService.GetLocalizedString(
+                            "UpdateStartupNotWritableHealthCheckMessage",
+                            new Dictionary<string, object>
+                            {
+                                { "startupFolder", startupFolder },
+                                { "userName", Environment.UserName }
+                            }),
+                        "#cannot-install-update-because-startup-folder-is-not-writable-by-the-user");
+                }
+
+                if (!_diskProvider.FolderWritable(uiFolder))
+                {
+                    return new HealthCheck(GetType(),
+                        HealthCheckResult.Error,
+                        HealthCheckReason.UpdateUiNotWritable,
+                        _localizationService.GetLocalizedString(
+                            "UpdateUiNotWritableHealthCheckMessage",
+                            new Dictionary<string, object>
+                            {
+                                { "uiFolder", uiFolder },
+                                { "userName", Environment.UserName }
+                            }),
+                        "#cannot-install-update-because-ui-folder-is-not-writable-by-the-user");
+                }
+            }
+
+            // A health check cannot contact the software release feed.
+            // Only an explicit user action is allowed to check for updates.
+
+            return new HealthCheck(GetType());
+        }
+    }
+}
