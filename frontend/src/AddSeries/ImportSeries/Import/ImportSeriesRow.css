@@ -1,0 +1,165 @@
+.selectInput {
+  composes: input from '~Components/Form/CheckInput.css';
+}
+
+.folder {
+  composes: cell from '~Components/Table/Cells/VirtualTableRowCell.css';
+
+  flex: 0 0 var(--mv-series-folder-width);
+  min-width: 0;
+  line-height: 18px;
+}
+
+.monitor {
+  composes: cell from '~Components/Table/Cells/VirtualTableRowCell.css';
+
+  flex: 0 0 var(--mv-series-monitor-width);
+  min-width: 0;
+}
+
+.qualityProfile {
+  composes: cell from '~Components/Table/Cells/VirtualTableRowCell.css';
+
+  flex: 0 0 var(--mv-series-qualityProfileId-width);
+  min-width: 0;
+}
+
+.seriesType {
+  composes: cell from '~Components/Table/Cells/VirtualTableRowCell.css';
+
+  flex: 0 0 var(--mv-series-seriesType-width);
+  min-width: 0;
+}
+
+.seasonFolder {
+  composes: cell from '~Components/Table/Cells/VirtualTableRowCell.css';
+
+  flex: 0 0 var(--mv-series-seasonFolder-width);
+  min-width: 0;
+}
+
+.search {
+  composes: cell from '~Components/Table/Cells/VirtualTableRowCell.css';
+
+  flex: 0 0 var(--mv-series-search-width);
+  min-width: 0;
+}
+
+.match {
+  composes: cell from '~Components/Table/Cells/VirtualTableRowCell.css';
+
+  flex: 0 0 var(--mv-series-match-width);
+  min-width: 0;
+}
+
+
+/* Compact manual-only alternate-title picker; keep 52px virtual rows intact. */
+.observedTitleSelect {
+  composes: select from '~Components/Form/SelectInput.css';
+
+  padding: 0 1px;
+  min-width: 30px;
+  max-width: 30px;
+
+  width: 30px;
+  cursor: pointer;
+}
+
+.observedTitleLabel {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+/* Only width/overflow changes; preserve 52px virtualized row height. */
+.folder {
+  overflow: hidden;
+}
+
+.folderContent,
+.folderTitle {
+  overflow: hidden;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.folderTitle {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.searchControls,
+.matchContent {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  width: 100%;
+  gap: 4px;
+}
+
+.searchInput {
+  composes: input from '~Components/Form/TextInput.css';
+
+  flex: 1 1 0%;
+  overflow: hidden;
+  min-width: 0;
+  width: 100%;
+  text-overflow: ellipsis;
+}
+
+.matchSelect {
+  composes: select from '~Components/Form/SelectInput.css';
+
+  flex: 1 1 0%;
+  overflow: hidden;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.monitor select,
+.qualityProfile select,
+.seriesType select {
+  overflow: hidden;
+  min-width: 0;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+/* Identity status distinguishes a genuine verification from a suggestion.
+   Warnings remain reserved for hard, unresolved matching conflicts. */
+.matchVerified {
+  border-color: #2bc97e;
+  box-shadow: inset 0 0 0 1px rgba(43, 201, 126, .15);
+}
+
+.matchSuggested {
+  border-color: #389dc9;
+}
+
+.showOtherMatches {
+  flex: 0 0 auto;
+  padding: 1px 4px;
+  min-width: 25px;
+  max-width: 43px;
+  border: 1px solid #2587b4;
+  border-radius: 4px;
+  background: transparent;
+  color: #6cd8ff;
+  font-weight: 700;
+  font-size: 10px;
+  line-height: 19px;
+  cursor: pointer;
+}
+
+.showOtherMatches:hover {
+  border-color: #48c6ff;
+  box-shadow: 0 0 5px rgba(58, 185, 255, .45);
+}
