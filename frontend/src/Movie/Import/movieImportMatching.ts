@@ -1,0 +1,531 @@
+import Movie from 'Movie/Movie';
+
+// A four-digit number printed INSIDE a production title is not a physical
+// release year. Recognize a trailing year (or year before known technical
+// release tags), never cut a title at an arbitrary middle numeric token.
+// Missing/disputed year evidence stays UNKNOWN rather than inferred.
+function isTrustworthyFolderYearSuffix(
+  folderName: string,
+  match: RegExpMatchArray
+): boolean {
+  if (match.index == null || match.index <= 0) {
+    return false;
+  }
+
+  const tail = folderName.slice(match.index + match[0].length);
+  const tokens = tail
+    .replace(/^[\s._\-\])]+/, '')
+    .split(/[\s._\-[\]()]+/)
+    .filter(Boolean);
+
+  const technical =
+    /^(?:480p|576p|720p|1080p|2160p|4320p|4k|8k|bluray|brrip|bdrip|web|dl|webdl|webrip|hdtv|hdrip|dvdrip|x264|x265|h264|h265|hevc|av1|hdr|dv|remux|repack|proper|10bit|8bit|aac|dts|atmos|mkv|mp4)$/i;
+
+  if (!tokens.every((token) => technical.test(token))) {
+    return false;
+  }
+
+  // "Chronicles of 1999" is plausibly a whole title, whereas
+  // "Chronicles of (1999)" supplies an explicit delimited release year.
+
+  const delimiter = match[0][0];
+
+  if (
+    delimiter !== '(' &&
+    delimiter !== '[' &&
+    /\b(?:of|in|from|since)$/i.test(folderName.slice(0, match.index).trimEnd())
+  ) {
+    return false;
+  }
+
+  return true;
+}
+
+export function parseMovieImportFolder(folderName: string) {
+  const currentYear = new Date().getFullYear();
+  const yearMatches = [
+    ...folderName.matchAll(/(?:^|[\s._[(])((?:18|19|20)\d{2})(?=$|[\s._\])])/g),
+  ];
+  // Bare numeric movie titles, e.g. 1917 or 2012, retain their names.
+  const yearMatch = yearMatches
+    .reverse()
+    .find(
+      (match) =>
+        match.index !== undefined &&
+        match.index > 0 &&
+        Number(match[1]) <= currentYear + 2 &&
+        isTrustworthyFolderYearSuffix(folderName, match)
+    );
+  const title =
+    yearMatch && yearMatch.index !== undefined
+      ? folderName.slice(0, yearMatch.index)
+      : folderName;
+  const clean = title
+    .replace(/[._]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/[-\s([]+$/g, '')
+    .trim();
+  // Strip only trailing edition labels, never a real leading movie name.
+  const withoutEdition = clean.replace(
+    /\s+(?:DC|EXTENDED(?: CUT)?|DIRECTORS? CUT|UNRATED(?: EDITION)?|THEATRICAL(?: CUT)?|REMASTERED)\s*$/i,
+    ''
+  );
+
+  return {
+    term: withoutEdition || clean || folderName.trim(),
+    year: yearMatch ? Number(yearMatch[1]) : undefined,
+  };
+}
+
+const canonical = (title: string) =>
+  title
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/&/g, ' and ')
+    .replace(/[^\p{L}\p{N}]+/gu, '')
+    .toLowerCase();
+
+// Article equivalence is ONLY negative rival evidence: it can withhold an
+// automatic selection, never manufacture a verified Movie title/identity.
+const plausibleRivalTitleKey = (title: string) =>
+  canonical(title.replace(/^(?:the|an|a)\s+/i, ''));
+
+// Only metadata-provided names count as aliases. Folder similarity,
+// search ranking and other manager settings never create an alias.
+function movieTitles(movie: Movie): string[] {
+  return [
+    movie.title,
+    movie.originalTitle,
+    ...(movie.alternateTitles ?? []).map((title) => title.title),
+  ].filter(Boolean);
+}
+
+function isKnownMoviePremiereYear(year?: number): boolean {
+  return (
+    Number.isInteger(year) &&
+    year! >= 1800 &&
+    year! <= new Date().getFullYear() + 2
+  );
+}
+
+function hasUnknownYearMovieImportRival(
+  folderName: string,
+  selectedImdbId: string | undefined,
+  candidates: readonly Movie[]
+): boolean {
+  const { term, year } = parseMovieImportFolder(folderName);
+  const key = plausibleRivalTitleKey(term);
+
+  if (!year || !key || !/^tt\d{7,}$/i.test(selectedImdbId ?? '')) {
+    return false;
+  }
+
+  return candidates.some(
+    (candidate) =>
+      /^tt\d{7,}$/i.test(candidate.imdbId ?? '') &&
+      candidate.imdbId.toLowerCase() !== selectedImdbId!.toLowerCase() &&
+      !isKnownMoviePremiereYear(candidate.year) &&
+      movieTitles(candidate).some(
+        (name) => !!name && plausibleRivalTitleKey(name) === key
+      )
+  );
+}
+
+export function findConfidentMovieImportMatch(
+  folderName: string,
+  movies: readonly Movie[]
+) {
+  const { term, year } = parseMovieImportFolder(folderName);
+  const normalizedTerm = canonical(term);
+
+  // An empty normalized key is not evidence that two different titles
+  // are equal, even if their years and IMDb IDs appear to agree.
+  if (!normalizedTerm) {
+    return undefined;
+  }
+
+  const exact = movies.filter(
+    (movie) =>
+      (!year || movie.year === year) &&
+      movieTitles(movie).some(
+        (candidate) => candidate && canonical(candidate) === normalizedTerm
+      )
+  );
+  return exact.length === 1 ? exact[0] : undefined;
+}
+
+/**
+ * One exact title/year can name multiple independent IMDb productions.
+ * Neither provider ranking nor Match Everything is permission to silently
+ * choose one when the other is indistinguishable from folder evidence.
+ * Distinct IDs only: repeated responses for the SAME IMDb ID are not rivals.
+ */
+export function hasConflictingMovieImportIdentities(
+  folderName: string,
+  movies: readonly Movie[]
+): boolean {
+  const { term, year } = parseMovieImportFolder(folderName);
+  const titleKey = plausibleRivalTitleKey(term);
+
+  if (!titleKey) {
+    return false;
+  }
+
+  const ids = new Set<string>();
+
+  for (const movie of movies) {
+    const key = movie.imdbId?.trim().toLowerCase();
+    const comparable = movieTitles(movie).some(
+      (name) => plausibleRivalTitleKey(name) === titleKey
+    );
+
+    // A shared release year alone does not make two titles rivals.
+    // Known different years can exclude a rival; missing years cannot.
+    if (
+      key &&
+      /^tt\d{7,}$/.test(key) &&
+      comparable &&
+      (!year || movie.year === year || !isKnownMoviePremiereYear(movie.year))
+    ) {
+      ids.add(key);
+    }
+  }
+
+  return ids.size > 1;
+}
+
+/**
+ * Warn about identity conflicts without making an automatic choice.
+ * Search results may contain distinct IMDb productions with the same
+ * display title/year, or titles differing by a leading definite article.
+ */
+export function getMovieImportMatchWarning(
+  folderName: string,
+  movies: readonly Movie[]
+): string | undefined {
+  const { term, year } = parseMovieImportFolder(folderName);
+  const normalizedTerm = canonical(term);
+
+  if (!normalizedTerm) {
+    return 'Folder title has no comparable letters or numbers — verify movie manually';
+  }
+
+  const exact = movies.filter(
+    (movie) =>
+      (!year || movie.year === year) &&
+      movieTitles(movie).some(
+        (title) => title && canonical(title) === normalizedTerm
+      )
+  );
+  const imdbIds = new Set(exact.map((item) => item.imdbId).filter(Boolean));
+
+  if (imdbIds.size > 1) {
+    return 'Conflicting IMDb IDs — review and select the correct movie manually';
+  }
+
+  // Negative identity evidence may appear as a primary or an original
+  // title. Explain article-only rivals without permitting automatic picks.
+  if (
+    !exact.length &&
+    movies.some(
+      (movie) =>
+        (!year || movie.year === year) &&
+        movieTitles(movie).some(
+          (name) =>
+            !!name &&
+            plausibleRivalTitleKey(name) === plausibleRivalTitleKey(term)
+        )
+    )
+  ) {
+    return 'Similar movie titles differ by a leading article — review manually';
+  }
+
+  if (
+    !exact.length &&
+    year &&
+    movies.some(
+      (movie) =>
+        canonical(movie.title) === canonical(term) && movie.year !== year
+    )
+  ) {
+    return 'Movie release year differs — verify before selecting';
+  }
+
+  return undefined;
+}
+
+const EMPTY_MOVIE_INDEPENDENT_EVIDENCE: readonly Movie[] = [];
+
+/**
+ * The current Movie lookup is usable as independent identity evidence only
+ * while the independent Movie provider request is enabled and successful.
+ * React Query can retain old data after a failed refetch; that data cannot
+ * independently corroborate the current primary response.
+ */
+export function usableIndependentMovieImportResults(
+  enabled: boolean,
+  failed: boolean,
+  results?: readonly Movie[]
+): readonly Movie[] {
+  return enabled && !failed
+    ? results ?? EMPTY_MOVIE_INDEPENDENT_EVIDENCE
+    : EMPTY_MOVIE_INDEPENDENT_EVIDENCE;
+}
+
+export interface MovieImportLookupEvidence {
+  term: string;
+  year?: number;
+  matchingMode: string;
+  folderName: string;
+  mediaFileNameYear?: number | null;
+  mediaFileNameTitle?: string | null;
+  primaryFailed: boolean;
+  independentFailed: boolean;
+  primaryCandidates: readonly Movie[];
+  independentCandidates: readonly Movie[];
+}
+
+/**
+ * A lookup term is not an identity fingerprint. A refetch under an identical
+ * term can add a rival IMDb ID, change the year/title, or lose independent
+ * corroboration. Include the evidence relevant to selection and diagnostics
+ * so a settled Movie row is re-evaluated after any such change.
+ */
+export function buildMovieImportLookupEvidenceFingerprint(
+  evidence: MovieImportLookupEvidence
+): string {
+  const candidateIdentity = (candidate: Movie) => [
+    candidate.imdbId,
+    candidate.tmdbId,
+    candidate.title,
+    candidate.originalTitle,
+    movieTitles(candidate),
+    candidate.year,
+    candidate.lookupSource,
+    candidate.metadataSource,
+  ];
+
+  return JSON.stringify([
+    evidence.term,
+    evidence.year,
+    evidence.matchingMode,
+    evidence.folderName,
+    evidence.mediaFileNameYear,
+    evidence.mediaFileNameTitle,
+    evidence.primaryFailed,
+    evidence.independentFailed,
+    evidence.primaryCandidates.map(candidateIdentity),
+    evidence.independentCandidates.map(candidateIdentity),
+  ]);
+}
+
+export type VerifiedMovieImportReason =
+  | 'primary_exact'
+  | 'independent_identity_corroborated'
+  | 'independent_identity_conflict'
+  | 'unknown_year_identity_conflict'
+  | 'independent_identity_recovered'
+  | 'requires_manual_review'
+  | 'media_file_year_conflict'
+  | 'media_file_title_conflict'
+  | 'incomplete_candidate_page';
+
+export function hasBlockingMoviePhysicalEvidence(
+  reason?: VerifiedMovieImportReason
+): boolean {
+  return (
+    reason === 'media_file_year_conflict' ||
+    reason === 'media_file_title_conflict'
+  );
+}
+
+export interface VerifiedMovieImportDecision {
+  selected?: Movie;
+  reason: VerifiedMovieImportReason;
+}
+
+/**
+ * Optional Movies-only TMDB verification of existing IMDb candidates.
+ * A second provider does not override the primary list or manufacture a
+ * missing year; only exact, matching IMDb identities can be recovered.
+ */
+export function diagnoseVerifiedMovieImportMatch(
+  folderName: string,
+  primaryCandidates: readonly Movie[],
+  tmdbCandidates: readonly Movie[],
+  mediaFileNameYear?: number | null,
+  mediaFileNameTitle?: string | null
+): VerifiedMovieImportDecision {
+  const { year } = parseMovieImportFolder(folderName);
+
+  // Filename-year conflict is a VETO only. Never fill an absent folder year
+  // from a possibly renamed media file, or infer the correct remake.
+  if (year && mediaFileNameYear && year !== mediaFileNameYear) {
+    return { reason: 'media_file_year_conflict' };
+  }
+
+  const primary = findConfidentMovieImportMatch(folderName, primaryCandidates);
+  const pageIsFull = primaryCandidates.length >= 20;
+  // Calling the same configured Movie provider twice does not constitute
+  // independent IMDb/TMDB corroboration. Keep provider ownership separate.
+  const primarySources = new Set(
+    primaryCandidates.map(
+      (candidate) => candidate.lookupSource ?? candidate.metadataSource
+    )
+  );
+  const primarySource =
+    primarySources.size === 1
+      ? primarySources.values().next().value
+      : undefined;
+  const independent = primarySource
+    ? tmdbCandidates.filter(
+        (candidate) =>
+          (candidate.lookupSource ?? candidate.metadataSource) !== primarySource
+      )
+    : [];
+
+  // Broad same-year hits without corroboration remain manual. A distinct
+  // provider agreeing on the exact identity can resolve unrelated titles,
+  // but cannot resolve a genuine comparable-title rival.
+  const distinctSameYearIds = new Set(
+    primaryCandidates
+      .filter((candidate) => year && candidate.year === year)
+      .map((candidate) => candidate.imdbId?.toLowerCase())
+      .filter((id) => /^tt\d{7,}$/i.test(id ?? ''))
+  );
+  const unverifiedBroadRivals = distinctSameYearIds.size > 1;
+
+  // An unknown premiere year cannot rule out another IMDb production
+  // with this exact title. TMDB agreeing with one ID does not resolve it.
+  if (
+    primary &&
+    hasUnknownYearMovieImportRival(folderName, primary.imdbId, [
+      ...primaryCandidates,
+      ...independent,
+    ])
+  ) {
+    return { reason: 'unknown_year_identity_conflict' };
+  }
+
+  // A single movie filename may contradict the folder's chosen identity.
+  // Require its explicit year to agree with the folder, plus a *different*
+  // returned candidate of that year with an exact filename-title match.
+  // A title prefix alone never picks that competing candidate.
+  if (
+    primary &&
+    year &&
+    mediaFileNameYear === year &&
+    mediaFileNameTitle?.trim()
+  ) {
+    const normalizedFileTitle = canonical(mediaFileNameTitle);
+    const matchesFileTitle = (candidate: Movie) =>
+      !!normalizedFileTitle &&
+      movieTitles(candidate).some(
+        (value) => value && canonical(value) === normalizedFileTitle
+      );
+
+    if (
+      !matchesFileTitle(primary) &&
+      [...primaryCandidates, ...independent].some(
+        (candidate) =>
+          candidate.imdbId &&
+          candidate.imdbId !== primary.imdbId &&
+          candidate.year === year &&
+          matchesFileTitle(candidate)
+      )
+    ) {
+      return { reason: 'media_file_title_conflict' };
+    }
+  }
+
+  if (!independent.length) {
+    if (pageIsFull && primary) {
+      return { reason: 'incomplete_candidate_page' };
+    }
+
+    if (!year) {
+      return { reason: 'requires_manual_review' };
+    }
+
+    return primary && !unverifiedBroadRivals
+      ? { selected: primary, reason: 'primary_exact' }
+      : { reason: 'requires_manual_review' };
+  }
+
+  const verified = findConfidentMovieImportMatch(folderName, independent);
+  const validId = (id?: string) => /^tt\d{7,}$/i.test(id ?? '');
+
+  if (primary) {
+    if (validId(primary.imdbId) && validId(verified?.imdbId)) {
+      if (primary.imdbId.toLowerCase() !== verified!.imdbId.toLowerCase()) {
+        return { reason: 'independent_identity_conflict' };
+      }
+
+      return { selected: primary, reason: 'independent_identity_corroborated' };
+    }
+
+    const exactSecondary = independent.filter(
+      (candidate) =>
+        validId(candidate.imdbId) &&
+        findConfidentMovieImportMatch(folderName, [candidate]) === candidate
+    );
+
+    // Even if one TMDB identity agrees, a second exact same-year IMDb
+    // identity is unresolved. Never auto-select the agreeing one from
+    // an ambiguous secondary candidate set.
+    if (
+      exactSecondary.some(
+        (candidate) =>
+          !validId(primary.imdbId) ||
+          candidate.imdbId.toLowerCase() !== primary.imdbId.toLowerCase()
+      )
+    ) {
+      return { reason: 'independent_identity_conflict' };
+    }
+
+    // A yearless movie name is not a reliable remake identity by itself.
+    if (!year) {
+      return { reason: 'requires_manual_review' };
+    }
+
+    // A 20-result page might omit another movie of the same title/year.
+    // Only an independently corroborated exact IMDb identity can resolve
+    // a saturated primary page; otherwise leave the folder for review.
+    if (pageIsFull) {
+      return { reason: 'incomplete_candidate_page' };
+    }
+
+    return unverifiedBroadRivals
+      ? { reason: 'requires_manual_review' }
+      : { selected: primary, reason: 'primary_exact' };
+  }
+
+  if (!year || !verified || !validId(verified.imdbId)) {
+    return { reason: 'requires_manual_review' };
+  }
+
+  const matching = primaryCandidates.filter(
+    (candidate) =>
+      validId(candidate.imdbId) &&
+      (candidate.lookupSource ?? candidate.metadataSource) === primarySource &&
+      candidate.imdbId.toLowerCase() === verified.imdbId.toLowerCase()
+  );
+
+  if (
+    matching.length !== 1 ||
+    findConfidentMovieImportMatch(folderName, matching) !== matching[0]
+  ) {
+    return { reason: 'requires_manual_review' };
+  }
+
+  if (
+    hasUnknownYearMovieImportRival(folderName, matching[0].imdbId, [
+      ...primaryCandidates,
+      ...independent,
+    ])
+  ) {
+    return { reason: 'unknown_year_identity_conflict' };
+  }
+
+  return { selected: matching[0], reason: 'independent_identity_recovered' };
+}

@@ -1,0 +1,13 @@
+.localAuthNote {
+  box-sizing: border-box;
+  margin: 4px auto var(--mv-form-row-spacing);
+  padding: 9px 12px;
+  max-width: 760px;
+  border-left: 2px solid var(--themeColor);
+  border-radius: 3px;
+  background: rgba(26, 49, 75, 0.4);
+  color: var(--helpTextColor);
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.45;
+}

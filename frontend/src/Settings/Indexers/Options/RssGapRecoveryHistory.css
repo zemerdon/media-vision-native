@@ -1,0 +1,35 @@
+.history {
+  margin-top: 16px;
+}
+
+.description {
+  margin: 4px 0 10px;
+  color: var(--textSecondaryColor);
+}
+
+.scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.table th,
+.table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid rgba(41, 168, 221, 0.48);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table th {
+  font-weight: 700;
+}
+
+.table tbody tr:hover {
+  background: rgba(30, 153, 204, 0.08);
+}
