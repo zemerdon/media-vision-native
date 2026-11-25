@@ -1,0 +1,25 @@
+.menuButton {
+  composes: menuButton from '~./MenuButton.css';
+
+  box-sizing: border-box;
+  padding: 4px 1px;
+  min-height: var(--mv-toolbar-height);
+  width: $toolbarButtonWidth;
+  height: auto;
+  text-align: center;
+  line-height: normal;
+}
+
+.indicatorContainer {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+}
+
+.labelContainer {
+  composes: labelContainer from '~Components/Page/Toolbar/PageToolbarButton.css';
+}
+
+.label {
+  composes: label from '~Components/Page/Toolbar/PageToolbarButton.css';
+}

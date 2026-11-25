@@ -1,0 +1,20 @@
+.progress {
+  composes: container from '~Components/ProgressBar.css';
+  border-radius: 3px;
+  background-color: var(--progressBarBackgroundColor, #17273a);
+  box-shadow: inset 0 0 0 1px rgba(90, 180, 240, 0.17);
+}
+
+.progressBar {
+  composes: progressBar from '~Components/ProgressBar.css';
+  transition: width 200ms ease;
+}
+
+.progressBar.downloading {
+  background: linear-gradient(
+    90deg,
+    var(--primaryColor, #379be6),
+    var(--themeColor, #39c8f0)
+  );
+  box-shadow: 0 0 6px rgba(50, 170, 240, 0.35);
+}
