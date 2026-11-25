@@ -1,0 +1,8 @@
+.namingInput {
+  composes: input from '~Components/Form/TextInput.css';
+
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  font-family: $monoSpaceFontFamily;
+}
