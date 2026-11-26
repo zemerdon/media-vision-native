@@ -1,0 +1,11 @@
+.cell {
+  padding: var(--mv-table-cell-padding);
+  border-top: var(--mv-table-border-width) solid var(--borderColor);
+  line-height: 1.52857143;
+}
+
+@media only screen and (max-width: $breakpointMedium) {
+  .cell {
+    white-space: nowrap;
+  }
+}
