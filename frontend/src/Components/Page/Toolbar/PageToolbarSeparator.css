@@ -1,0 +1,14 @@
+.separator {
+  margin: 10px $toolbarSeparatorMargin;
+  /* Separator tracks the expanded toolbar while respecting older defaults. */
+  min-height: 40px;
+  height: calc(var(--mv-toolbar-height) - 20px);
+  border-right: 1px solid #e5e5e5;
+  opacity: 0.35;
+}
+
+@media only screen and (max-width: $breakpointSmall) {
+  .separator {
+    margin: 10px 5px;
+  }
+}
