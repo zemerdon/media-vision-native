@@ -1,0 +1,658 @@
+#pragma warning disable SA1117, SA1500, SA1519, SA1515
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using MediaVision.Core.MetadataSource;
+using MediaVision.Core.MetadataSource.Imdb;
+using MediaVision.Core.MetadataSource.Tmdb;
+
+namespace MediaVision.Core.Movies
+{
+    // Movie-only, lookup-only verdict. No media files, persistence, Series
+    // configuration or ranking-based identity selection.
+    public sealed class MovieImportMatchDecision
+    {
+        public string Status { get; set; } = "review";
+        public string Reason { get; set; }
+        public List<Movie> Candidates { get; set; } = new List<Movie>();
+        public Movie Selected { get; set; }
+        public Movie Suggested { get; set; }
+    }
+
+    public static class MovieImportDecisionEngine
+    {
+        private const int MaxRivals = 24;
+        private const int SearchLimit = 20;
+        private const int MaxBridgeTerms = 4;
+        private static string Id(string id) => Parser.Parser.NormalizeImdbId(id);
+        private static string Id(ImdbTitleEntry entry) => ImdbTsvReader.FormatTconst(entry.Tconst);
+        private static bool KnownYear(int year) => year >= 1800 && year <= DateTime.UtcNow.Year + 2;
+        private static string Key(string name) => MovieMetadataSearchService.ExactTitleKey(name);
+        private static string RivalKey(string name) => Key(Regex.Replace(
+            (name ?? string.Empty).Trim(), @"^(?:the|an|a)\s+", string.Empty, RegexOptions.IgnoreCase));
+        private static IEnumerable<string> Names(Movie row) => MovieMetadataSearchService.Names(row);
+        private static bool IsMovieType(string type) => type is "movie" or "tvMovie" or "video" or "short" or "tvShort" or "tvSpecial";
+
+        // A non-contiguous shortened official title may represent another
+        // production. A complete contiguous title inside a longer subtitle
+        // is not equivalent evidence (e.g. companion films). Neither relation
+        // creates a positive alias or independently confirms an identity.
+        private static bool LongerPlausibleTitle(string term, Movie row)
+        {
+            string[] Words(string name) => Regex.Matches(
+                Regex.Replace((name ?? string.Empty).Trim(), @"^(?:the|an|a)\s+", string.Empty, RegexOptions.IgnoreCase).Replace("&", " and "),
+                @"[\p{L}\p{M}\p{Nd}]+").Select(match => Key(match.Value)).Where(word => word.Length > 0 && word != "and").ToArray();
+            var query = Words(term);
+            if (query.Length < 2)
+            {
+                return false;
+            }
+
+            foreach (var name in Names(row))
+            {
+                var words = Words(name);
+                if (words.Length <= query.Length || Enumerable.Range(0, words.Length - query.Length + 1)
+                    .Any(start => words.Skip(start).Take(query.Length).SequenceEqual(query)))
+                {
+                    continue;
+                }
+
+                var index = 0;
+                foreach (var word in words)
+                {
+                    if (word == query[index] && ++index == query.Length)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        // Runtime is supporting evidence only: there is no minimum runtime
+        // for the selected production. A known, materially shorter rival
+        // is weaker preview evidence, not an exclusion from verification.
+        private static bool MateriallyShorter(int rival, int selected) =>
+            rival > 0 && selected > 0 && rival * 2L < selected;
+
+        private static bool CorroboratedRuntime(Movie imdb, Movie tmdb) =>
+            imdb.Runtime > 0 && tmdb.Runtime > 0 && Math.Abs(imdb.Runtime - tmdb.Runtime) <= Math.Max(5, imdb.Runtime / 10);
+
+        // The linked candidate's ownership changes only for this prospective
+        // import. All existing library records retain their persisted owner.
+        private static Movie Owned(Movie imdb, Movie tmdb, MovieMetadataSource owner)
+        {
+            var selected = owner == MovieMetadataSource.Tmdb ? tmdb : imdb;
+            selected.MetadataSource = owner;
+            selected.ImdbId = imdb.ImdbId;
+            selected.TmdbId = tmdb.TmdbId;
+            return selected;
+        }
+
+        private static string WholeTitleKey(string name)
+        {
+            var text = string.Concat((name ?? string.Empty).Normalize(NormalizationForm.FormKD)
+                .Where(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark));
+            text = Regex.Replace(text.Replace("&", " and "), @"['’‘](?=\p{L})", string.Empty);
+            return string.Join(" ", Regex.Matches(text, @"[\p{L}\p{N}]+").Select(match => match.Value)).ToLowerInvariant();
+        }
+
+        // Standalone discovery is useful, but never independent proof.
+        // A suggestion is not verification. The UI may preview it in All
+        // mode, but explicit Import remains required. Never call a disabled provider.
+        private static MovieImportMatchDecision Standalone(string term, int? year,
+            MovieMetadataPreferences preferences, IMovieImdbMetadataLookup imdb,
+            ITmdbMovieMetadataLookup tmdb, Func<List<Movie>> manualLookup)
+        {
+            var result = new MovieImportMatchDecision { Reason = "independent_provider_disabled" };
+            var key = WholeTitleKey(term);
+            bool Exact(Movie row) => Names(row).Any(name => WholeTitleKey(name) == key);
+            bool SameYear(int date) => year.HasValue && date == year.Value;
+            Movie suggested = null;
+
+            if (preferences.PrimarySource == MovieMetadataSource.Tmdb && preferences.TmdbEnabled)
+            {
+                var raw = tmdb.SearchImportCandidates(term, null, SearchLimit);
+                if (raw == null)
+                {
+                    result.Status = "failed";
+                    result.Reason = "provider_unavailable";
+                    return result;
+                }
+
+                var dated = year.HasValue ? tmdb.SearchDatedImportCandidates(term, year.Value, SearchLimit) : new List<Movie>();
+                if (dated == null)
+                {
+                    result.Status = "failed";
+                    result.Reason = "provider_unavailable";
+                    return result;
+                }
+
+                // Broad and dated results are complementary. Never discard
+                // a visible conflicting ID just because the dated query is
+                // narrower. Only collapse equivalent same-provider records.
+                var combined = raw.Concat(dated).ToList();
+                result.Candidates = combined.Where(row => row != null && row.TmdbId > 0)
+                    .Select(MovieMetadataSearchService.MapTmdbTitle).Cast<Movie>().ToList();
+                if (combined.Count != result.Candidates.Count || dated.Count >= SearchLimit)
+                {
+                    result.Reason = "incomplete_candidate_page";
+                    return result;
+                }
+
+                var rows = result.Candidates;
+                if (rows.GroupBy(row => row.TmdbId).Any(group => group.Select(row => (Id(row.ImdbId), row.Year, row.Title, row.OriginalTitle)).Distinct().Count() != 1) ||
+                    rows.Where(row => Id(row.ImdbId) != null).GroupBy(row => Id(row.ImdbId)).Any(group => group.Select(row => row.TmdbId).Distinct().Count() != 1))
+                {
+                    result.Reason = "provider_identity_conflict";
+                    return result;
+                }
+
+                // Preserve aliases supplied by either actual response.
+                result.Candidates = rows.GroupBy(row => row.TmdbId).Select(group =>
+                {
+                    var row = group.First();
+                    row.AlternateTitles = group.SelectMany(item => item.AlternateTitles ?? new List<MovieAlternateTitle>())
+                        .GroupBy(alias => alias.Title, StringComparer.OrdinalIgnoreCase).Select(aliases => aliases.First()).ToList();
+                    return row;
+                }).ToList();
+                var exact = result.Candidates.Where(row => SameYear(row.Year) && Exact(row)).ToList();
+                if (exact.Count > 1 || (exact.Count == 1 && result.Candidates.Any(row =>
+                    row.TmdbId != exact[0].TmdbId && SameYear(row.Year) &&
+                    (Names(row).Any(name => RivalKey(name) == RivalKey(term)) || LongerPlausibleTitle(term, row)))))
+                {
+                    result.Reason = "competing_identities";
+                    return result;
+                }
+
+                if (exact.Count == 1)
+                {
+                    var lead = exact[0];
+                    if (raw.Count >= SearchLimit && !dated.Any(row => row.TmdbId == lead.TmdbId && SameYear(row.Year) && Exact(row)))
+                    {
+                        result.Reason = "incomplete_candidate_page";
+                        return result;
+                    }
+
+                    var detail = tmdb.GetByTmdbId(lead.TmdbId);
+                    if (detail == null)
+                    {
+                        result.Reason = "independent_identity_unverified";
+                        return result;
+                    }
+
+                    if (detail.TmdbId != lead.TmdbId || detail.Year != lead.Year || Id(detail.ImdbId) != Id(lead.ImdbId) || !Exact(detail))
+                    {
+                        result.Reason = "provider_identity_conflict";
+                        return result;
+                    }
+
+                    suggested = lead;
+                }
+                else if (year.HasValue && result.Candidates.Any(Exact))
+                {
+                    result.Reason = "year_mismatch";
+                }
+                else if (result.Candidates.Count == 0)
+                {
+                    result.Reason = "no_candidates";
+                }
+            }
+            else if (preferences.PrimarySource == MovieMetadataSource.Imdb && preferences.ImdbEnabled)
+            {
+                var cohort = imdb.GetMovieIdentityCohort(term);
+                if (cohort == null || !cohort.Complete || cohort.Candidates == null ||
+                    cohort.IndexedMovies <= 0 || cohort.IndexedAliases < 0 ||
+                    string.IsNullOrWhiteSpace(cohort.GenerationId))
+                {
+                    result.Candidates = manualLookup() ?? new List<Movie>();
+                    result.Reason = "incomplete_candidate_page";
+                    return result;
+                }
+
+                if (cohort.Candidates.Any(row => row == null || row.Tconst <= 0 || !IsMovieType(row.TitleType)) ||
+                    cohort.Candidates.GroupBy(Id).Any(group => group.Select(row => (row.StartYear, row.PrimaryTitle, row.OriginalTitle, row.TitleType)).Distinct().Count() != 1))
+                {
+                    result.Reason = "provider_identity_conflict";
+                    return result;
+                }
+
+                result.Candidates = cohort.Candidates.GroupBy(Id).Select(group => group.First())
+                    .Select(MovieMetadataSearchService.MapImdbTitle).ToList();
+                // Every same-year cohort member is a potential rival,
+                // including one discovered by an alias not yet hydrated.
+                var plausible = result.Candidates.Where(row => SameYear(row.Year)).ToList();
+                if (plausible.Count == 1 && year.HasValue && plausible[0].Year == year.Value)
+                {
+                    var row = plausible[0];
+                    if (!Exact(row))
+                    {
+                        var aliases = imdb.GetImportAlternateTitles(row.ImdbId);
+                        if (aliases != null && aliases.All(alias => alias != null))
+                        {
+                            row.AlternateTitles = aliases.Where(alias => !string.IsNullOrWhiteSpace(alias.Title))
+                                .Select(alias => new MovieAlternateTitle { Title = alias.Title, Ordering = alias.Ordering }).ToList();
+                        }
+                    }
+
+                    if (Exact(row))
+                    {
+                        var final = imdb.GetMovieIdentityCohort(term);
+                        if (final == null || !final.Complete || final.GenerationId != cohort.GenerationId ||
+                            final.IndexedMovies != cohort.IndexedMovies || final.IndexedAliases != cohort.IndexedAliases ||
+                            final.Candidates == null || final.Candidates.Any(entry => entry == null) ||
+                            !final.Candidates.Select(Id).OrderBy(id => id, StringComparer.Ordinal)
+                                .SequenceEqual(cohort.Candidates.Select(Id).OrderBy(id => id, StringComparer.Ordinal)))
+                        {
+                            result.Reason = "incomplete_candidate_page";
+                            return result;
+                        }
+
+                        suggested = row;
+                    }
+                }
+            }
+            else
+            {
+                result.Reason = "invalid_provider_configuration";
+                return result;
+            }
+
+            if (suggested != null && (Id(suggested.ImdbId) != null ||
+                (suggested.MetadataSource == MovieMetadataSource.Tmdb && suggested.TmdbId > 0)))
+            {
+                result.Suggested = suggested;
+                result.Candidates.Remove(suggested);
+                result.Candidates.Insert(0, suggested);
+            }
+
+            return result;
+        }
+
+        public static MovieImportMatchDecision Decide(string term, int? year, MovieMetadataPreferences preferences,
+            IMovieImdbMetadataLookup imdb, ITmdbMovieMetadataLookup tmdb, Func<List<Movie>> manualLookup)
+        {
+            var decision = new MovieImportMatchDecision();
+            MovieImportMatchDecision Hold(string reason, string status = "review")
+            {
+                decision.Reason = reason;
+                decision.Status = status;
+                decision.Selected = null;
+                decision.Suggested = null;
+                return decision;
+            }
+
+            if (string.IsNullOrWhiteSpace(term) || term.Length > 120 || term.Any(char.IsControl) ||
+                Key(term).Length == 0 || (year.HasValue && !KnownYear(year.Value)))
+            {
+                return Hold("invalid_physical_evidence");
+            }
+
+            try
+            {
+                if (!preferences.ImdbEnabled || !preferences.TmdbEnabled)
+                {
+                    return Standalone(term, year, preferences, imdb, tmdb, manualLookup);
+                }
+
+                var cohort = imdb.GetMovieIdentityCohort(term);
+                if (cohort == null || !cohort.Complete || cohort.Candidates == null ||
+                    cohort.IndexedMovies <= 0 || cohort.IndexedAliases < 0 ||
+                    string.IsNullOrWhiteSpace(cohort.GenerationId))
+                {
+                    decision.Candidates = manualLookup() ?? new List<Movie>();
+                    return Hold("incomplete_candidate_page");
+                }
+
+                // Keep the unfiltered TMDb page: a date-filtered response
+                // can conceal a competing unknown-year or nearby identity.
+                var raw = tmdb.SearchImportCandidates(term, null, SearchLimit);
+                if (raw == null)
+                {
+                    return Hold("provider_unavailable", "failed");
+                }
+
+                var tv = raw.Where(row => row != null && row.TmdbId > 0).ToList();
+                decision.Candidates.AddRange(tv.Select(MovieMetadataSearchService.MapTmdbTitle));
+                if (tv.Count != raw.Count)
+                {
+                    return Hold("incomplete_candidate_page");
+                }
+
+                var terms = new Dictionary<string, MovieImdbIdentityCohort>(StringComparer.OrdinalIgnoreCase)
+                {
+                    [term] = cohort
+                };
+                bool SameGeneration(MovieImdbIdentityCohort other) =>
+                    other != null && other.Complete && other.Candidates != null &&
+                    other.GenerationId == cohort.GenerationId &&
+                    other.IndexedMovies == cohort.IndexedMovies &&
+                    other.IndexedAliases == cohort.IndexedAliases;
+                var entries = cohort.Candidates.ToList();
+                var exactKey = Key(term);
+                var bridgeUnresolved = false;
+                foreach (var row in tv.Where(row =>
+                    Id(row.ImdbId) != null &&
+                    Names(row).Any(name => Key(name) == exactKey) &&
+                    (!year.HasValue || !KnownYear(row.Year) || Math.Abs(row.Year - year.Value) <= 2)))
+                {
+                    if (entries.Any(entry => entry != null && Id(entry) == Id(row.ImdbId)))
+                    {
+                        continue;
+                    }
+
+                    // A provider's real official alias is an observed name,
+                    // not a guessed spelling. Query the other provider's
+                    // actual primary/original title cohort to recover the ID.
+                    var recovered = false;
+                    foreach (var name in new[] { row.Title, row.OriginalTitle }.Where(name => !string.IsNullOrWhiteSpace(name)).Distinct(StringComparer.OrdinalIgnoreCase))
+                    {
+                        if (!terms.TryGetValue(name, out var extra))
+                        {
+                            if (terms.Count >= MaxBridgeTerms)
+                            {
+                                break;
+                            }
+
+                            extra = imdb.GetMovieIdentityCohort(name);
+                            if (!SameGeneration(extra))
+                            {
+                                return Hold("incomplete_candidate_page");
+                            }
+
+                            terms.Add(name, extra);
+                            entries.AddRange(extra.Candidates);
+                        }
+
+                        if (extra.Candidates.Any(entry => entry != null && Id(entry) == Id(row.ImdbId)))
+                        {
+                            recovered = true;
+                            break;
+                        }
+                    }
+
+                    bridgeUnresolved |= !recovered;
+                }
+
+                if (entries.Any(row => row == null || row.Tconst <= 0 || !IsMovieType(row.TitleType)) ||
+                    entries.GroupBy(Id).Any(group => group.Select(row => (row.StartYear, row.PrimaryTitle, row.OriginalTitle, row.TitleType)).Distinct().Count() != 1) ||
+                    tv.GroupBy(row => row.TmdbId).Any(group => group.Select(row => (Id(row.ImdbId), row.Year)).Distinct().Count() != 1) ||
+                    tv.Where(row => Id(row.ImdbId) != null).GroupBy(row => Id(row.ImdbId)).Any(group => group.Select(row => row.TmdbId).Distinct().Count() != 1))
+                {
+                    return Hold("provider_identity_conflict");
+                }
+
+                var indexed = entries.GroupBy(Id).Select(group => group.First()).ToList();
+                var imdbRows = indexed.Select(MovieMetadataSearchService.MapImdbTitle).ToList();
+                decision.Candidates.AddRange(imdbRows);
+                var key = Key(term);
+                var rivalKeys = terms.Keys.Select(RivalKey).ToHashSet(StringComparer.Ordinal);
+                bool Comparable(Movie row) => Names(row).Any(name => rivalKeys.Contains(RivalKey(name)));
+                bool Exact(Movie row) => Names(row).Any(name => Key(name) == key);
+                bool Distant(int date) => year.HasValue && KnownYear(date) && Math.Abs(date - year.Value) > 2;
+                var plausible = imdbRows.Where(row => !Distant(row.Year) ||
+                    tv.Any(candidate => Id(candidate.ImdbId) == Id(row.ImdbId) &&
+                        (!Distant(candidate.Year) || candidate.Year != row.Year))).ToList();
+
+                if (plausible.Count > MaxRivals)
+                {
+                    return Hold("competing_identities");
+                }
+
+                var confirmed = new List<(Movie Imdb, Movie Tmdb)>();
+                var excluded = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                var unresolved = new List<string>();
+                if (bridgeUnresolved)
+                {
+                    unresolved.Add("additional_identity_unverified");
+                }
+
+                foreach (var row in imdbRows.Where(row => !plausible.Contains(row)))
+                {
+                    // Actual indexed distant year, with no contrary visible
+                    // provider date; absence from TMDb is NOT the proof.
+                    excluded.Add(row.ImdbId);
+                }
+
+                foreach (var candidate in plausible)
+                {
+                    if (!Exact(candidate))
+                    {
+                        var aliases = imdb.GetImportAlternateTitles(candidate.ImdbId);
+                        if (aliases == null || aliases.Any(alias => alias == null))
+                        {
+                            unresolved.Add("independent_identity_unverified");
+                            continue;
+                        }
+
+                        candidate.AlternateTitles = aliases.Where(alias => !string.IsNullOrWhiteSpace(alias.Title))
+                            .Select(alias => new MovieAlternateTitle { Title = alias.Title, Ordering = alias.Ordering }).ToList();
+                    }
+
+                    // A cohort member may be linked solely through an
+                    // official alias. A missing alias response is not proof
+                    // of irrelevance, so keep it as a live rival.
+                    if (!Comparable(candidate))
+                    {
+                        unresolved.Add("independent_identity_unverified");
+                        continue;
+                    }
+
+                    var linked = tmdb.GetUniqueImportIdentityByImdbId(candidate.ImdbId);
+                    if (linked == null || linked.TmdbId <= 0 || Id(linked.ImdbId) != Id(candidate.ImdbId))
+                    {
+                        unresolved.Add(KnownYear(candidate.Year) ? "independent_identity_unverified" : "unknown_year_identity_conflict");
+                        continue;
+                    }
+
+                    if (tv.Any(row =>
+                        (row.TmdbId == linked.TmdbId && Id(row.ImdbId) != Id(candidate.ImdbId)) ||
+                        (Id(row.ImdbId) == Id(candidate.ImdbId) &&
+                         (row.TmdbId != linked.TmdbId || row.Year != linked.Year))))
+                    {
+                        return Hold("provider_identity_conflict");
+                    }
+
+                    var tmdbRow = MovieMetadataSearchService.MapTmdbTitle(linked);
+                    decision.Candidates.Add(tmdbRow);
+                    var commonName = Names(candidate).Select(Key).Intersect(Names(tmdbRow).Select(Key), StringComparer.Ordinal).Any();
+                    if (!commonName)
+                    {
+                        // Try actual IMDb AKAs for translated names. Do not
+                        // construct an alias from the folder or ranking.
+                        var aliases = imdb.GetImportAlternateTitles(candidate.ImdbId);
+                        if (aliases == null || aliases.Any(alias => alias == null))
+                        {
+                            unresolved.Add("independent_identity_unverified");
+                            continue;
+                        }
+
+                        candidate.AlternateTitles = aliases.Where(alias => !string.IsNullOrWhiteSpace(alias.Title))
+                            .Select(alias => new MovieAlternateTitle { Title = alias.Title, Ordering = alias.Ordering }).ToList();
+                        commonName = Names(candidate).Select(Key).Intersect(Names(tmdbRow).Select(Key), StringComparer.Ordinal).Any();
+                    }
+
+                    if (!commonName)
+                    {
+                        unresolved.Add("independent_identity_unverified");
+                        continue;
+                    }
+
+                    // Positive, same-ID date proof can exclude an undated
+                    // rival or a different production with coherent dates.
+                    if (year.HasValue &&
+                        ((Distant(tmdbRow.Year) && !KnownYear(candidate.Year)) ||
+                         (KnownYear(candidate.Year) && candidate.Year == tmdbRow.Year && candidate.Year != year.Value)))
+                    {
+                        excluded.Add(candidate.ImdbId);
+                        continue;
+                    }
+
+                    if (!KnownYear(candidate.Year) && !KnownYear(tmdbRow.Year))
+                    {
+                        unresolved.Add("unknown_year_identity_conflict");
+                        continue;
+                    }
+
+                    if (KnownYear(candidate.Year) && KnownYear(tmdbRow.Year) &&
+                        Math.Abs(candidate.Year - tmdbRow.Year) > 2)
+                    {
+                        unresolved.Add("provider_year_conflict");
+                        continue;
+                    }
+
+                    if (year.HasValue && candidate.Year != year.Value && tmdbRow.Year != year.Value)
+                    {
+                        unresolved.Add("provider_year_conflict");
+                        continue;
+                    }
+
+                    // Leading-article normalization is negative rival
+                    // evidence only. Require an actual provider exact name.
+                    if (!Exact(candidate) && !Exact(tmdbRow))
+                    {
+                        unresolved.Add("title_mismatch");
+                        continue;
+                    }
+
+                    confirmed.Add((candidate, tmdbRow));
+                }
+
+                // Do not silently exclude TMDb-only comparable identities.
+                // A record absent from the IMDb cohort is still a rival
+                // unless its actual known date positively excludes it.
+                foreach (var row in tv.Where(Comparable))
+                {
+                    var id = Id(row.ImdbId);
+                    if (confirmed.Any(pair => pair.Tmdb.TmdbId == row.TmdbId && Id(pair.Imdb.ImdbId) == id))
+                    {
+                        continue;
+                    }
+
+                    if ((id != null && excluded.Contains(id) && year.HasValue && KnownYear(row.Year) && row.Year != year.Value) ||
+                        (Distant(row.Year) && !imdbRows.Any(candidate => Id(candidate.ImdbId) == id && !Distant(candidate.Year))))
+                    {
+                        continue;
+                    }
+
+                    unresolved.Add("additional_identity_unverified");
+                }
+
+                if (confirmed.Count != 1)
+                {
+                    return Hold(confirmed.Count > 1 ? "competing_identities" :
+                        unresolved.Contains("unknown_year_identity_conflict") ? "unknown_year_identity_conflict" :
+                        unresolved.FirstOrDefault() ?? (decision.Candidates.Count == 0 ? "no_candidates" : "requires_manual_review"));
+                }
+
+                var pair = confirmed[0];
+                var prefix = Key(term);
+                bool LongerOfficialName(Movie row) => new[] { row.Title, row.OriginalTitle }
+                    .Where(name => !string.IsNullOrWhiteSpace(name))
+                    .Select(Key)
+                    .Any(name => name.Length > prefix.Length && name.StartsWith(prefix, StringComparison.Ordinal));
+                if (LongerOfficialName(pair.Imdb) && LongerOfficialName(pair.Tmdb) &&
+                    tv.Any(row => row.TmdbId != pair.Tmdb.TmdbId && LongerOfficialName(row) &&
+                        (!year.HasValue || !KnownYear(row.Year) || Math.Abs(row.Year - year.Value) <= 2)))
+                {
+                    return Hold("competing_identities");
+                }
+
+                // A ranked provider cap and hidden unverified rivals are
+                // not proof of uniqueness. Preserve those limits for green
+                // verification, but permit an explicitly unverified preview
+                // only when both providers corroborate the exact dated
+                // identity and no actual visible or known plausible rival
+                // contradicts it. Hidden undated identities remain in the
+                // evidence, not discarded or marked excluded.
+                var needsReview = unresolved.Count > 0 || raw.Count >= SearchLimit;
+                if (needsReview)
+                {
+                    var reason = unresolved.Contains("unknown_year_identity_conflict")
+                        ? "unknown_year_identity_conflict"
+                        : unresolved.FirstOrDefault() ?? "incomplete_candidate_page";
+                    var acceptable = unresolved.All(value => value is
+                        "independent_identity_unverified" or "unknown_year_identity_conflict" or "additional_identity_unverified");
+                    // Only a fully linked, exact dated pair may outrank
+                    // weaker catalogue evidence. Keep those rivals visible
+                    // and retain review status. Missing data is not proof
+                    // that a rival is a different or non-existent title.
+                    var strongPair = CorroboratedRuntime(pair.Imdb, pair.Tmdb) &&
+                        tv.Any(row => row.TmdbId == pair.Tmdb.TmdbId && Exact(row) && row.Year == year);
+                    bool WeakerIndexed(Movie row) => strongPair && year.HasValue &&
+                        (row.Year != year.Value || row.Runtime <= 0 || MateriallyShorter(row.Runtime, pair.Imdb.Runtime)) &&
+                        !decision.Candidates.Any(other => other.TmdbId > 0 && Id(other.ImdbId) == Id(row.ImdbId) &&
+                            (!KnownYear(other.Year) || other.Year == year.Value) && !MateriallyShorter(other.Runtime, pair.Tmdb.Runtime));
+                    bool WeakerVisible(Movie row) => strongPair && year.HasValue &&
+                        ((KnownYear(row.Year) && row.Year != year.Value && Id(row.ImdbId) == null) ||
+                         (!KnownYear(row.Year) && Id(row.ImdbId) == null) ||
+                         (Id(row.ImdbId) == null && MateriallyShorter(row.Runtime, pair.Tmdb.Runtime)) ||
+                         (MateriallyShorter(row.Runtime, pair.Tmdb.Runtime) && indexed.Any(entry =>
+                             Id(entry) == Id(row.ImdbId) && entry.TitleType == "short" && MateriallyShorter(entry.RuntimeMinutes, pair.Imdb.Runtime))));
+                    var knownRival = plausible.Any(row =>
+                        Id(row.ImdbId) != Id(pair.Imdb.ImdbId) &&
+                        !excluded.Contains(row.ImdbId) && KnownYear(row.Year) && !WeakerIndexed(row));
+                    var visibleRival = tv.Any(row => row.TmdbId != pair.Tmdb.TmdbId &&
+                        Comparable(row) &&
+                        !(Id(row.ImdbId) != null && excluded.Contains(Id(row.ImdbId)) &&
+                          year.HasValue && KnownYear(row.Year) && row.Year != year.Value) &&
+                        !Distant(row.Year) && !WeakerVisible(row));
+                    var linkedRival = decision.Candidates.Any(row => row.TmdbId > 0 &&
+                        row.TmdbId != pair.Tmdb.TmdbId && Comparable(row) &&
+                        !(Id(row.ImdbId) != null && excluded.Contains(Id(row.ImdbId))) &&
+                        !Distant(row.Year) && !WeakerVisible(row));
+                    var shortenedTitleRival = decision.Candidates.Any(row => row.TmdbId > 0 &&
+                        row.TmdbId != pair.Tmdb.TmdbId && !Distant(row.Year) && LongerPlausibleTitle(term, row));
+                    if (shortenedTitleRival)
+                    {
+                        return Hold("competing_identities");
+                    }
+
+                    if (!acceptable || bridgeUnresolved || knownRival || visibleRival || linkedRival ||
+                        !year.HasValue || pair.Imdb.Year != year.Value || pair.Tmdb.Year != year.Value ||
+                        !Exact(pair.Imdb) || !Exact(pair.Tmdb) || raw.Count != tv.Count)
+                    {
+                        return Hold(reason);
+                    }
+
+                    decision.Reason = reason;
+                }
+
+                // Recheck the generation after cross-provider/AKA requests;
+                // do not merge evidence from an index refresh mid-decision.
+                foreach (var item in terms)
+                {
+                    var finalCohort = imdb.GetMovieIdentityCohort(item.Key);
+                    if (!SameGeneration(finalCohort) ||
+                        finalCohort.Candidates.Any(entry => entry == null) ||
+                        !finalCohort.Candidates.Select(Id).OrderBy(x => x, StringComparer.Ordinal)
+                            .SequenceEqual(item.Value.Candidates.Select(Id).OrderBy(x => x, StringComparer.Ordinal)))
+                    {
+                        return Hold("incomplete_candidate_page");
+                    }
+                }
+
+                var selected = Owned(pair.Imdb, pair.Tmdb, preferences.PrimarySource);
+                decision.Candidates.Insert(0, selected);
+                if (needsReview)
+                {
+                    decision.Suggested = selected;
+                    return decision;
+                }
+
+                decision.Selected = selected;
+                decision.Status = "confirmed";
+                decision.Reason = "verified_canonical_identity";
+                return decision;
+            }
+            catch (Exception ex) when (ex is ImdbMetadataServiceException or TmdbMetadataServiceException)
+            {
+                return Hold("provider_unavailable", "failed");
+            }
+        }
+    }
+}
