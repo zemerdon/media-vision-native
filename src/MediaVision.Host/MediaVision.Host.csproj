@@ -1,0 +1,29 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFrameworks>net10.0</TargetFrameworks>
+		<OutputType>Library</OutputType>
+	</PropertyGroup>
+	<ItemGroup>
+		<PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="10.0.1" />
+		<PackageReference Include="MiniProfiler.AspNetCore.Mvc" Version="4.5.4" />
+		<PackageReference Include="NLog.Extensions.Logging" Version="5.5.0" />
+		<PackageReference Include="Swashbuckle.AspNetCore.SwaggerGen" Version="10.2.3" />
+		<PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.12" />
+		<PackageReference Include="DryIoc.dll" Version="5.4.3" />
+		<PackageReference Include="DryIoc.Microsoft.DependencyInjection" Version="6.2.0" />
+	</ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\MediaVision.Common\MediaVision.Common.csproj" />
+		<ProjectReference Include="..\MediaVision.Core\MediaVision.Core.csproj" />
+		<ProjectReference Include="..\MediaVision.SignalR\MediaVision.SignalR.csproj" />
+		<ProjectReference Include="..\MediaVision.Api.V3\MediaVision.Api.V3.csproj" />
+		<ProjectReference Include="..\MediaVision.Api.V5\MediaVision.Api.V5.csproj" />
+		<ProjectReference Include="..\MediaVision.Http\MediaVision.Http.csproj" />
+	</ItemGroup>
+	<ItemGroup>
+		<Reference Include="Interop.NetFwTypeLib">
+			<HintPath>..\Libraries\Interop.NetFwTypeLib.dll</HintPath>
+			<EmbedInteropTypes>True</EmbedInteropTypes>
+		</Reference>
+	</ItemGroup>
+</Project>
