@@ -1,0 +1,86 @@
+.cell {
+  composes: cell from '~Components/Table/Cells/VirtualTableRowCell.css';
+
+  display: flex;
+  align-items: center;
+}
+
+.status {
+  composes: cell;
+
+  flex: 0 0 60px;
+}
+
+.sortTitle {
+  composes: cell;
+
+  flex: 4 0 110px;
+}
+
+.posterTitle {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.posterImage {
+  flex: 0 0 38px;
+  margin-right: 10px;
+  width: 38px;
+  height: 56px;
+  object-fit: cover;
+}
+
+.titleLink {
+  @add-mixin truncate;
+}
+
+.year {
+  composes: cell;
+
+  flex: 0 0 80px;
+}
+
+.qualityProfileId {
+  composes: cell;
+
+  flex: 1 0 125px;
+}
+
+.added,
+.genres {
+  composes: cell;
+
+  flex: 0 0 180px;
+}
+
+.movieFileCount {
+  composes: cell;
+
+  flex: 0 0 80px;
+}
+
+.path {
+  composes: cell;
+
+  flex: 1 0 150px;
+}
+
+.sizeOnDisk {
+  composes: cell;
+
+  flex: 0 0 120px;
+}
+
+.tags {
+  composes: cell;
+
+  flex: 1 0 60px;
+}
+
+.actions {
+  composes: cell;
+
+  flex: 0 1 90px;
+  min-width: 60px;
+}

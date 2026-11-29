@@ -1,0 +1,10 @@
+using MediaVision.Core.Notifications.Trakt.Resource;
+
+namespace MediaVision.Core.Notifications.Trakt
+{
+    public class TraktUserResource
+    {
+        public string Username { get; set; }
+        public TraktUserIdsResource Ids { get; set; }
+    }
+}
