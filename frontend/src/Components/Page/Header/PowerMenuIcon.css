@@ -1,0 +1,66 @@
+.powerIcon {
+  --powerColor: #69dfff;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: var(--powerColor);
+}
+
+.powerSvg {
+  display: block;
+  filter: drop-shadow(0 0 4px var(--powerColor));
+}
+
+.neonBlue {
+  --powerColor: #55d8ff;
+}
+
+.neonGradient {
+  --powerColor: #4ecfff;
+}
+
+.neonGradient .powerSvg {
+  color: #7c8bff;
+  filter: drop-shadow(0 0 4px #4bcfff);
+}
+
+.neonGreen {
+  --powerColor: #44ff9c;
+}
+
+.neonAmber {
+  --powerColor: #ffbe4d;
+}
+
+.glowingButton {
+  --powerColor: #62dfff;
+  border: 1px solid #3289ac;
+  border-radius: 50%;
+  box-shadow: 0 0 9px #2dadd7;
+}
+
+.roundedSquare {
+  --powerColor: #58e4ff;
+  border: 1px solid #3791aa;
+  border-radius: 7px;
+  background: #123249;
+}
+
+.filledGlow {
+  --powerColor: #85f1ff;
+  border-radius: 50%;
+  background: rgba(15, 100, 139, 0.44);
+  box-shadow: 0 0 12px rgba(47, 201, 255, 0.65);
+}
+
+.dualRing {
+  --powerColor: #5fe5ff;
+}
+
+.powerIcon:hover .powerSvg,
+.powerIcon:focus-visible .powerSvg {
+  filter: drop-shadow(0 0 7px var(--powerColor));
+}
