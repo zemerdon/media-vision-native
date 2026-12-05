@@ -1,0 +1,47 @@
+.searchContainer {
+  position: relative;
+  display: flex;
+  margin: 20px 0;
+}
+
+.searchInput {
+  flex: 1 1 auto;
+}
+
+.clearLookupButton {
+  margin-left: 10px;
+}
+
+.message {
+  margin-top: 20px;
+}
+
+.result {
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px solid var(--borderColor);
+  border-radius: 4px;
+}
+
+.title {
+  margin-bottom: 8px;
+  font-weight: 600;
+  font-size: 22px;
+}
+
+.metadata {
+  margin-bottom: 12px;
+}
+
+.overview {
+  margin: 12px 0;
+}
+
+.actions {
+  margin-top: 16px;
+}
+
+.helpText {
+  margin-top: 10px;
+  color: var(--helpTextColor);
+}
