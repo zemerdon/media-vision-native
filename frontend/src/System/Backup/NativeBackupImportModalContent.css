@@ -1,0 +1,146 @@
+.optionRow {
+  display: block;
+  margin: 5px 0;
+  padding: 7px 9px;
+  border: 1px solid var(--borderColor);
+  border-radius: 5px;
+}
+
+.checkbox {
+  margin-right: 7px;
+  width: 19px;
+  height: 19px;
+  vertical-align: middle;
+
+}
+
+.confirmation {
+  composes: optionRow;
+
+  border-color: #2ae58b;
+}
+
+.dangerConfirmation {
+  composes: optionRow;
+
+  border: 2px solid #ff355b;
+}
+
+.redConfirmationField {
+  composes: input from '~Components/Form/TextInput.css';
+
+  border: 2px solid #ff355b;
+  box-shadow: 0 0 9px rgba(255, 53, 91, 0.7);
+}
+
+.redConfirmationField:focus {
+  border-color: #ff5d75;
+  box-shadow: 0 0 14px rgba(255, 53, 91, 0.9);
+}
+
+.categoryActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 7px 0;
+}
+.categoryActions button {
+  padding: 7px 10px;
+  border: 1px solid var(--inputBorderColor);
+  border-radius: 4px;
+  background: var(--cardBackgroundColor);
+  color: var(--textColor);
+  cursor: pointer;
+}
+.disabledActionWrapper { display: inline-flex; }
+.disabledActionWrapper:focus-visible { outline: 2px solid var(--themeColor, #69c4ff); }
+.requirementsHelp {
+  display: block;
+  max-width: 420px;
+  color: var(--helpTextColor);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.databaseOnlyPreset {
+  padding: 8px 11px;
+  margin: 7px 0 12px;
+  border: 1px solid var(--themeColor, #4bc6ff);
+  border-radius: 4px;
+  background: var(--cardBackgroundColor);
+  color: var(--themeColor, #4bc6ff);
+  cursor: pointer;
+}
+.databaseOnlyPreset:hover,
+.databaseOnlyPreset:focus-visible { box-shadow: 0 0 8px rgba(30, 178, 255, .4); }
+
+/* Shared Sonarr/Radarr migration wizard: compact readable controls. */
+.backupFileInput {
+  composes: input from '~Components/Form/TextInput.css';
+  width: 100%;
+  height: auto;
+  min-height: 36px;
+  padding: 4px 8px;
+  color: var(--textColor);
+  background: var(--cardBackgroundColor);
+  border-color: var(--inputBorderColor);
+}
+
+.backupFileInput::file-selector-button {
+  padding: 7px 12px;
+  margin-right: 11px;
+  border: 1px solid var(--themeColor, #51baf2);
+  border-radius: 4px;
+  background: var(--sidebarActiveBackgroundColor, #20415f);
+  color: var(--themeColor, #7dcfff);
+  cursor: pointer;
+}
+
+.backupFileInput::file-selector-button:hover {
+  background: var(--inputBackgroundColor, #264462);
+}
+
+.compactHint {
+  margin: 6px 0;
+  color: var(--helpTextColor);
+  font-size: 12px;
+}
+
+.wizardFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 12px 0;
+  border-top: 1px solid var(--borderColor);
+}
+
+.footerCancel {
+  margin-right: auto;
+}
+
+.footerActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  max-width: 78%;
+}
+
+.importGradientButton {
+  border: 1px solid #b180fc;
+  background: linear-gradient(135deg, #6935bd, #9d59df);
+  color: #fff;
+  box-shadow: 0 0 9px rgba(140, 73, 215, 0.3);
+}
+
+.importGradientButton:hover:not(:disabled) {
+  background: linear-gradient(135deg, #814ada, #b16ff5);
+  box-shadow: 0 0 13px rgba(156, 86, 235, 0.5);
+}
+
+@media (max-width: 800px) {
+  .footerActions { max-width: 100%; width: 100%; justify-content: flex-start; }
+}
