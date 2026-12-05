@@ -1,0 +1,245 @@
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  margin-bottom: 12px;
+}
+
+.heading > div {
+  width: 100%;
+  min-width: 0;
+}
+
+.heading h2 {
+  margin: 0 0 6px;
+  font-size: 17px;
+}
+
+.heading p {
+  margin: 0;
+  max-width: none;
+  color: var(--helpTextColor);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.controls {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  margin-bottom: 10px;
+}
+
+.controls label {
+  display: flex;
+  flex: 1 1 220px;
+  flex-direction: column;
+  gap: 5px;
+
+  min-width: 0;
+  font-size: 12px;
+}
+
+.controls input:not([type='checkbox']), .controls select {
+  padding: 4px 8px;
+  height: var(--mv-control-height);
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--inputBorderColor);
+  border-radius: 4px;
+  background: var(--inputBackgroundColor);
+  color: var(--textColor);
+  font: inherit;
+}
+
+.controls button:not(:global(.mv-neon-action)), .actions button:not(:global(.mv-neon-action)), .bulk button:not(:global(.mv-neon-action)) {
+  padding: 7px 11px;
+  border: 1px solid var(--borderColor);
+  border-radius: 4px;
+  background: var(--inputBackgroundColor);
+  color: var(--textColor);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.controls button:disabled, .actions button:disabled, .bulk button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.controls .linkedToggle {
+  align-items: center;
+  flex: 0 0 auto;
+  flex-direction: row;
+  min-height: var(--mv-control-height);
+}
+
+.controls .linkedToggle input {
+  padding: 0;
+  flex: 0 0 var(--mv-checkbox-size);
+  width: var(--mv-checkbox-size);
+  height: var(--mv-checkbox-size);
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+
+  margin: 8px 0;
+  color: var(--helpTextColor);
+  font-size: 12px;
+}
+
+.summary strong {
+  color: var(--textColor);
+}
+
+.scroll {
+  overflow: auto;
+  border: 1px solid var(--borderColor);
+  border-radius: 4px;
+}
+
+.table {
+  min-width: 0;
+  width: 100%;
+}
+
+.tableHeader, .tableRow {
+  display: grid;
+  grid-template-columns: minmax(110px, 1fr) minmax(160px, 1.6fr) minmax(140px, 1.3fr) auto;
+
+  align-items: center;
+  gap: 10px;
+
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--borderColor);
+  font-size: 12px;
+}
+
+.tableHeader {
+  background: var(--inputBackgroundColor);
+  font-weight: 600;
+}
+
+.folder, .files, .review {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.review strong {
+  display: block;
+  margin-top: 4px;
+  color: var(--textColor);
+}
+
+.actions {
+  white-space: nowrap;
+}
+
+.confirm p {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 850px) {
+  .tableHeader {
+    display: none;
+  }
+
+  .tableRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .actions {
+    white-space: normal;
+  }
+}
+
+@media (max-width: 720px) {
+  .controls label, .controls button {
+    flex: 1 1 100%;
+  }
+}
+
+:global(:root[data-mv-density=compact]) .tableRow {
+  padding: 6px 9px;
+  gap: 6px;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .tableRow,
+:global(:root[data-mv-density=ultraCompact]) .tableHeader {
+  padding: 3px 7px;
+  gap: 5px;
+
+  font-size: 11px;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .controls {
+  gap: 6px;
+
+  margin-bottom: 5px;
+}
+
+.bulk {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+.bulk label, .folderChoice {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  min-width: 0;
+}
+
+.batchList {
+  overflow: auto;
+  max-height: 240px;
+}
+
+
+.renameProgress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.renameProgress progress {
+  width: 100%;
+}
+
+.controls :global(.mv-neon-action),
+.actions :global(.mv-neon-action),
+.bulk :global(.mv-neon-action) {
+  min-height: var(--mv-control-height);
+  padding: 4px 10px;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .heading {
+  margin-bottom: 6px;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .heading h2 {
+  font-size: 14px;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .heading p {
+  font-size: 11px;
+}
