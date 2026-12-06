@@ -1,0 +1,75 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  margin: 5px 10px 5px 0;
+  padding: 3px 7px;
+  min-height: 26px;
+  border: 1px solid #386886;
+  border-radius: 5px;
+  background: #1d3550;
+  color: #e9f6ff;
+  vertical-align: middle;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 18px;
+  gap: 5px;
+}
+
+/* Preserve the original themed IMDb warning badge used on Series.
+   Movies share this component so both managers show the same amber IMDb
+   metadata indicator instead of the generic blue provider badge. */
+.imdb {
+  border-color: var(--warningColor);
+  background: var(--warningColor);
+  color: var(--white);
+}
+
+.tvdb {
+  border-color: #356b91;
+  background: #21486d;
+  color: #edf7ff;
+}
+
+.tmdb {
+  border-color: #218e9b;
+  background: #176d80;
+  color: #effeff;
+}
+
+.mvapi {
+  border-color: #7663a3;
+  background: #554184;
+  color: #fff;
+}
+
+.mvIcon {
+  display: block;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.artworkIcon {
+  display: block;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+
+@media only screen and (max-width: 480px) {
+  .badge {
+    margin-right: 7px;
+    padding: 2px 5px;
+    min-height: 23px;
+    font-size: 12px;
+  }
+
+  .mvIcon {
+    width: 16px;
+    height: 16px;
+  }
+}
