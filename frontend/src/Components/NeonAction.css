@@ -1,0 +1,65 @@
+/* stylelint-disable declaration-block-single-line-max-declarations, selector-class-pattern -- Compatibility with shared neon class and compact component rules. */
+
+/* Explicit opt-in styling avoids overriding destructive/semantic actions. */
+:global(.mv-neon-action),
+:global(button.mv-neon-action) {
+ display:inline-flex;align-items:center;justify-content:center;
+ padding:8px 17px;min-height:36px;border:1px solid #2ed6f7;border-radius:9px;
+ background:linear-gradient(180deg,rgba(11,46,64,.95),rgba(5,23,38,.98));
+ box-shadow:inset 0 0 8px rgba(0,198,255,.11);
+ color:#fff;text-decoration:none;font:inherit;font-weight:650;line-height:1.25;cursor:pointer;
+ transition:border-color .17s,box-shadow .17s,transform .17s,background .17s;gap:9px;
+}
+
+:global(.mv-neon-action:hover:not(:disabled)),
+:global(.mv-neon-action:focus-visible:not(:disabled)) {outline:2px solid rgba(104,234,255,.6);outline-offset:2px;
+ border-color:#8af5ff;
+ background:linear-gradient(180deg,#0a4156,#09263c);
+ box-shadow:0 0 9px rgba(32,217,252,.72),0 0 25px rgba(10,181,246,.33),inset 0 0 14px rgba(0,219,255,.18);
+}
+
+:global(.mv-neon-action:active:not(:disabled)) {
+ box-shadow:0 0 16px rgba(78,240,255,.95),0 0 37px rgba(11,198,255,.62),inset 0 0 22px rgba(45,236,255,.30);
+ transform:translateY(1px) scale(.988);
+}
+
+:global(.mv-neon-action:disabled) { opacity:.46;cursor:not-allowed; }
+
+@media (prefers-reduced-motion: reduce) { :global(.mv-neon-action) { transition:none; } }
+
+:global(:root[data-mv-density=ultraCompact] .mv-neon-action) {padding:5px 10px;min-height:29px;border-radius:7px;}
+
+/* Keep shared enrichment actions in normal flow, clear of following filters. */
+:global(.mv-verified-imdb-enrichment) {
+ display:flow-root;
+ min-width:0;
+ margin:0 0 12px;
+}
+
+:global(.mv-verified-imdb-actions) {
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ gap:8px;
+ margin:8px 0;
+}
+
+:global(.mv-verified-imdb-actions .mv-neon-action) {
+ max-width:100%;
+ white-space:normal;
+}
+
+/* Purple primary confirmation, opt-in; destructive actions stay red. */
+:global(.mv-neon-action.mv-neon-primary) {
+ border-color:#ae79ff;background:#141b2b;color:#fff;
+ box-shadow:0 0 9px rgba(168,85,247,.3);
+}
+:global(.mv-neon-action.mv-neon-primary:hover:not(:disabled)),
+:global(.mv-neon-action.mv-neon-primary:focus-visible:not(:disabled)) {
+ border-color:#cd9aff;background:#211a34;outline-color:#ae79ff;
+ box-shadow:0 0 12px rgba(168,85,247,.65);
+}
+:global(.mv-neon-action.mv-neon-primary:active:not(:disabled)) {
+ box-shadow:0 0 16px rgba(168,85,247,.8);
+}
+:global(.mv-neon-action.mv-neon-primary:disabled) {box-shadow:none;opacity:.46;}

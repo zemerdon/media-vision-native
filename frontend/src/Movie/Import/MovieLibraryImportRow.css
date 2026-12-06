@@ -1,0 +1,125 @@
+/* Scoped to Library Import. Movie row height and global table density stay unchanged. */
+.folderTitle {
+  display: block;
+  overflow: hidden;
+  min-width: 0;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.searchInput {
+  composes: input from '~Components/Form/TextInput.css';
+
+  overflow: hidden;
+  min-width: 0;
+  max-width: 100%;
+
+  width: 100%;
+  text-overflow: ellipsis;
+}
+
+.matchSelect,
+.profileSelect {
+  composes: select from '~Components/Form/SelectInput.css';
+
+  overflow: hidden;
+  min-width: 0;
+  max-width: 100%;
+
+  width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.searchControl,
+.matchControl {
+  overflow: hidden;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.searchControl,
+.matchControl {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.matchSelect {
+  flex: 1 1 auto;
+}
+
+.notice {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Compact Series-style status: avoid large yellow multi-line alert cards. */
+.compactNotice {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  margin-top: 2px;
+  min-height: 16px;
+  max-width: 100%;
+  color: var(--textColor);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 15px;
+  opacity: 0.85;
+  gap: 5px;
+}
+
+.searchSpinner {
+  flex: 0 0 20px;
+  margin: 0;
+  line-height: 0;
+}
+
+/* Duplicate title status stays inside the native Match select. */
+.matchControlExisting {
+  position: relative;
+}
+
+.matchSelectExisting {
+  padding-left: 30px;
+}
+
+.existingStop {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 9px;
+  display: flex;
+  align-items: center;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.matchStatus {
+  display: flex;
+  flex: 0 0 18px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  line-height: 12px;
+  gap: 2px;
+}
+
+/* Blocked import identity: keep the reason inside the native Match box. */
+.matchSelect.matchBlocked,
+.matchSelect.matchBlocked:focus {
+  border-color: #ff315c;
+  box-shadow: inset 0 0 0 1px rgba(255, 49, 92, .4), 0 0 6px rgba(255, 49, 92, .6);
+}
+
+.checkboxCell {
+  composes: cell from '~Components/Table/Cells/TableRowCell.css';
+
+  vertical-align: middle;
+}

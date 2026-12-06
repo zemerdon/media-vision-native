@@ -1,0 +1,371 @@
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.heading > div {
+  width: 100%;
+  min-width: 0;
+}
+
+.heading h2 {
+  color: var(--themeColor);
+  margin: 0 0 6px;
+  font-size: 17px;
+}
+
+.heading p {
+  margin: 0;
+  max-width: 1000px;
+  color: var(--helpTextColor);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.explanation {
+  composes: alert from '~Components/Alert.css';
+
+  margin: 0;
+  padding: 8px 12px;
+}
+
+.explanation strong {
+  color: var(--themeColor);
+  display: block;
+  margin-bottom: 3px;
+  font-size: 12px;
+}
+
+.heading a { white-space: nowrap; }
+
+.controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  margin-bottom: 10px;
+}
+
+.controls label {
+  display: flex;
+  flex: 1 1 240px;
+  flex-direction: row;
+  align-items: center;
+  white-space: nowrap;
+  min-width: 0;
+  gap: 8px;
+
+  font-size: 12px;
+}
+
+.controls input:not([type='checkbox']), .searchGroup input, .selection select {
+  padding: 4px 8px;
+  height: var(--mv-control-height);
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--inputBorderColor);
+  border-radius: 4px;
+  background: var(--inputBackgroundColor);
+  color: var(--textColor);
+  font: inherit;
+  font-size: 12px;
+}
+
+.controls button:not(:global(.mv-neon-action)), .actions button:not(:global(.mv-neon-action)), .searchGroup button:not(:global(.mv-neon-action)) {
+  padding: 4px 11px;
+  min-height: var(--mv-control-height);
+  border: 1px solid var(--borderColor);
+  border-radius: 4px;
+  background: var(--inputBackgroundColor);
+  color: var(--textColor);
+  white-space: nowrap;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.controls button:disabled, .actions button:disabled, .searchGroup button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  margin: 8px 0;
+  color: var(--helpTextColor);
+  font-size: 12px;
+  gap: 8px;
+}
+
+.summary strong { color: var(--textColor); }
+
+.progress, .message, .empty {
+  margin: 10px 0;
+  color: var(--helpTextColor);
+  font-size: 12px;
+}
+
+.scroll {
+  overflow: auto;
+  max-height: 650px;
+  border: 1px solid var(--borderColor);
+  border-radius: 4px;
+}
+
+.table {
+  min-width: 0;
+  width: 100%;
+}
+
+.tableHeader, .tableRow {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(150px, 1fr) minmax(210px, 1.4fr) auto;
+  gap: 10px;
+
+  align-items: center;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--borderColor);
+  font-size: 12px;
+}
+
+.tableHeader {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--inputBackgroundColor);
+  font-weight: 600;
+  font-size: 11px;
+}
+
+.tableRow { min-height: 57px; }
+
+.seriesTitle {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
+.seriesTitle strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seriesTitle small {
+  display: block;
+  margin-top: 4px;
+  color: var(--helpTextColor);
+  font-size: 11px;
+}
+
+.searchGroup {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 5px;
+}
+
+.selection {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.selection select { width: 100%; }
+
+.selection select { border-color: var(--themeColor); }
+
+.actions {
+  display: flex;
+  gap: 4px;
+}
+
+.actions .primary { border-color: var(--themeColor); }
+
+@media (max-width: 1100px) {
+  .tableHeader { display: none; }
+
+  .tableRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'series series'
+      'search search'
+      'match action';
+    gap: 8px;
+  }
+
+  .seriesTitle { grid-area: series; }
+
+  .searchGroup { grid-area: search; }
+
+  .selection { grid-area: match; }
+
+  .actions { grid-area: action; }
+}
+
+@media (max-width: 720px) {
+  .heading { align-items: start; }
+
+  .controls label, .controls button { flex: 1 1 100%; }
+
+  .tableRow { padding: 10px; }
+}
+
+
+.controls .linkedToggle {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  flex-direction: row;
+  white-space: nowrap;
+  gap: 5px;
+}
+
+.controls .linkedToggle input {
+  margin: 0;
+  padding: 0;
+  flex: 0 0 var(--mv-checkbox-size);
+  width: var(--mv-checkbox-size);
+  height: var(--mv-checkbox-size);
+}
+
+/* Respect the selected display density without altering Library Import. */
+:global(:root[data-mv-density=compact]) .tableRow {
+  padding: 5px 9px;
+  min-height: 42px;
+  gap: 7px;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .heading {
+  margin-bottom: 5px;
+  gap: 7px;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .heading h2 {
+  color: var(--themeColor);
+  margin-bottom: 2px;
+  font-size: 14px;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .heading p {
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .controls label {
+  align-items: center;
+  flex-direction: row;
+  gap: 5px;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .controls {
+  margin-bottom: 4px;
+  gap: 6px;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .summary {
+  margin: 3px 0;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .tableHeader,
+:global(:root[data-mv-density=ultraCompact]) .tableRow {
+  padding: 3px 7px;
+  gap: 6px;
+
+  font-size: 11px;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .tableRow {
+  padding-top: 2px;
+  padding-bottom: 2px;
+  min-height: 32px;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .tableHeader {
+  font-size: 10px;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .seriesTitle strong {
+  line-height: 13px;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .seriesTitle small {
+  margin-top: 1px;
+  font-size: 10px;
+  line-height: 12px;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .searchGroup {
+  gap: 3px;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .controls input:not([type='checkbox']),
+:global(:root[data-mv-density=ultraCompact]) .searchGroup input,
+:global(:root[data-mv-density=ultraCompact]) .selection select {
+  padding: 3px 5px;
+  height: 25px;
+  font-size: 11px;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .controls button,
+:global(:root[data-mv-density=ultraCompact]) .searchGroup button,
+:global(:root[data-mv-density=ultraCompact]) .actions button {
+  padding: 3px 7px;
+  min-height: 25px;
+  font-size: 11px;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .linkedToggle input {
+  padding: 0;
+  width: var(--mv-checkbox-size);
+  height: var(--mv-checkbox-size);
+}
+
+:global(:root[data-mv-density=ultraCompact]) .scroll {
+  max-height: min(1100px, calc(100vh - 190px));
+}
+
+/* Equal-height controls in each density; retain the common neon appearance. */
+.controls :global(.mv-neon-action),
+.searchGroup :global(.mv-neon-action),
+.actions :global(.mv-neon-action) {
+  min-height: var(--mv-control-height);
+  padding: 4px 10px;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+:global(:root[data-mv-density=ultraCompact]) .controls :global(.mv-neon-action),
+:global(:root[data-mv-density=ultraCompact]) .searchGroup :global(.mv-neon-action),
+:global(:root[data-mv-density=ultraCompact]) .actions :global(.mv-neon-action) {
+  min-height: 25px;
+  padding: 3px 7px;
+  font-size: 11px;
+}
+
+@media (max-width: 720px) {
+  .controls,
+  :global(:root[data-mv-density=ultraCompact]) .controls {
+    align-items: stretch;
+  }
+
+  .controls label:not(.linkedToggle),
+  :global(:root[data-mv-density=ultraCompact]) .controls label:not(.linkedToggle) {
+    flex: 1 1 100%;
+    flex-direction: column;
+    align-items: stretch;
+    white-space: normal;
+  }
+
+  .controls .linkedToggle {
+    flex: 1 1 100%;
+    white-space: normal;
+  }
+}

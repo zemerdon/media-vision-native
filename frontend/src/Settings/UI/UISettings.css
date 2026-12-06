@@ -1,0 +1,274 @@
+/* Only UI preferences, not operational Series/Movies settings. */
+.spacingIntroduction {
+  margin: 5px 0 16px;
+  line-height: 1.5;
+}
+
+.spacingGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 12px;
+}
+
+.brandingControl {
+  display: flex;
+  align-items: flex-start;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 8px;
+}
+
+.brandingControl > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.brandingControl .brandReset {
+  align-self: flex-start;
+  flex: 0 0 auto;
+  padding: 0 12px;
+  min-height: var(--mv-control-height);
+  height: var(--mv-control-height);
+  border-color: #2ed6f7;
+  background: linear-gradient(180deg, rgba(11,46,64,.95), rgba(5,23,38,.98));
+  color: #fff;
+  white-space: nowrap;
+}
+
+.brandReset:hover:not(:disabled) {
+  border-color: #8af5ff;
+  box-shadow: 0 0 9px rgba(32,217,252,.72);
+}
+
+@media only screen and (max-width: 620px) {
+  .brandingControl {
+    flex-wrap: wrap;
+  }
+}
+
+.powerPreviewGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 10px;
+}
+
+.powerPreview {
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  min-width: 0;
+  border-bottom: 1px solid var(--borderColor);
+  gap: 8px;
+}
+
+.powerPreview span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebarHeadingGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.sidebarHeadingCard {
+  padding: 11px 0 15px;
+  min-width: 0;
+  border-bottom: 1px solid var(--borderColor);
+}
+
+.sidebarHeadingSample {
+  margin-bottom: 10px;
+  min-height: 40px;
+  font-weight: 650;
+  font-size: 19px;
+}
+
+.sidebarColorPicker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 145px;
+
+  align-items: center;
+  margin-top: 11px;
+  width: 100%;
+  gap: 9px;
+
+  cursor: pointer;
+}
+
+.sidebarColorPicker > span:first-child {
+  text-align: right;
+}
+
+.sidebarColorControl {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+
+  min-width: 0;
+}
+
+.sidebarColorControl > span {
+  overflow-wrap: anywhere;
+}
+
+.sidebarColorPicker input {
+  width: 46px;
+  height: 32px;
+  border: 1px solid var(--inputBorderColor);
+  border-radius: 4px;
+  background: var(--cardBackgroundColor);
+  cursor: pointer;
+}
+
+@media (max-width: 1050px) {
+  .sidebarHeadingGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Match the other cyan settings labels: heading in the left 225px label
+ * column and the Word 1 editor at the same vertical position to its right.
+ * The form's existing optical shift is shared at desktop widths. */
+.brandWordEditor {
+  display: grid;
+  grid-template-columns: 225px minmax(0, 1fr);
+
+  margin: 10px auto 18px;
+  max-width: 760px;
+  width: 100%;
+  column-gap: 20px;
+}
+
+.brandWordEditorTitle {
+  padding-top: 5px;
+  color: var(--themeColor);
+  text-align: right;
+  white-space: normal;
+  font-weight: 400;
+  font-size: 1em;
+  grid-column: 1;
+  grid-row: 1;
+}
+
+@media (min-width: 1201px) {
+  .brandWordEditor {
+    position: relative;
+    left: clamp(-54px, calc(250px - 25vw), 0px);
+  }
+}
+
+.brandWordGrid {
+  grid-column: 2;
+  grid-row: 1;
+
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 125px), 1fr));
+  gap: 10px;
+}
+
+/* Keep the long branding label readable on narrow screens without
+ * forcing the desktop 225px label column beyond the viewport. */
+
+@media (max-width: 950px) {
+  .brandWordEditor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .brandWordEditorTitle {
+    grid-column: 1;
+    grid-row: 1;
+
+    text-align: left;
+  }
+
+  .brandWordGrid {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .brandHint {
+    grid-column: 1;
+    grid-row: 3;
+  }
+}
+
+.brandWordSlot {
+  display: flex;
+  flex-direction: column;
+  padding: 5px 5px 10px;
+  min-width: 0;
+  border-bottom: 1px solid var(--borderColor);
+  gap: 5px;
+}
+
+.brandWordSlot label {
+  color: var(--themeColor);
+  font-size: 12px;
+}
+
+.brandWordSlot > input {
+  padding: 5px 8px;
+  min-width: 0;
+  width: 100%;
+  height: var(--mv-control-height);
+  border: 1px solid var(--inputBorderColor);
+  border-radius: 4px;
+  background: var(--inputBackgroundColor);
+  color: var(--textColor);
+}
+
+.brandColorRow {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
+}
+
+.brandColorRow input {
+  width: 48px;
+  height: 34px;
+  border: 1px solid var(--inputBorderColor);
+  border-radius: 4px;
+  background: var(--inputBackgroundColor);
+  cursor: pointer;
+}
+
+.brandColorRow code {
+  color: var(--textColor);
+  font-size: 12px;
+}
+
+.brandHint {
+  grid-column: 2;
+  grid-row: 2;
+
+  margin: 12px 0 0;
+  color: var(--helpTextColor);
+}
+
+@media only screen and (max-width: 1200px) {
+  .brandWordEditor {
+    display: block;
+  }
+
+  .brandWordEditorTitle {
+    margin-bottom: 10px;
+    padding-top: 0;
+    text-align: left;
+  }
+}
+
+
+@media only screen and (max-width: 1200px) {
+  .sidebarColorPicker {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .sidebarColorPicker > span:first-child {
+    text-align: left;
+  }
+}

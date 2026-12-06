@@ -1,0 +1,13 @@
+.cell {
+  composes: cell from '~Components/Table/Cells/VirtualTableRowCell.css';
+
+  display: flex;
+  align-items: center;
+  flex: 0 0 36px;
+}
+
+.input {
+  composes: input from '~Components/Form/CheckInput.css';
+
+  margin: 0;
+}
