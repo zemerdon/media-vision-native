@@ -1,0 +1,161 @@
+.optionRow {
+  display: block;
+  margin: 5px 0;
+  padding: 7px 9px;
+  border: 1px solid var(--borderColor);
+  border-radius: 5px;
+}
+
+.checkbox {
+  margin-right: 7px;
+  width: var(--mv-checkbox-size);
+  height: var(--mv-checkbox-size);
+  vertical-align: middle;
+
+}
+
+.confirmation {
+  composes: optionRow;
+
+  border-color: #2ae58b;
+}
+
+.dangerConfirmation {
+  composes: optionRow;
+
+  border: 2px solid #ff355b;
+}
+
+.redConfirmationField {
+  composes: input from '~Components/Form/TextInput.css';
+
+  border: 2px solid #ff355b;
+  box-shadow: 0 0 9px rgba(255, 53, 91, 0.7);
+}
+
+.redConfirmationField:focus {
+  border-color: #ff5d75;
+  box-shadow: 0 0 14px rgba(255, 53, 91, 0.9);
+}
+
+.categoryActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 7px 0;
+}
+.disabledActionWrapper { display: inline-flex; }
+.disabledActionWrapper:focus-visible { outline: 2px solid var(--themeColor, #69c4ff); }
+.requirementsHelp {
+  display: block;
+  max-width: 420px;
+  color: var(--helpTextColor);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.databaseOnlyPreset {
+  margin: 7px 0 12px;
+}
+
+/* Shared Sonarr/Radarr migration wizard: compact readable controls. */
+.backupFileInput {
+  composes: input from '~Components/Form/TextInput.css';
+  width: 100%;
+  height: auto;
+  min-height: 36px;
+  padding: 4px 8px;
+  color: var(--textColor);
+  background: var(--cardBackgroundColor);
+  border-color: var(--inputBorderColor);
+}
+
+.backupFileInput::file-selector-button {
+  padding: 5px 10px;
+  min-height: var(--mv-control-height);
+  margin-right: 11px;
+  border: 1px solid #2ed6f7;
+  border-radius: 7px;
+  background: linear-gradient(180deg, rgba(11,46,64,.95), rgba(5,23,38,.98));
+  box-shadow: inset 0 0 8px rgba(0,198,255,.11);
+  color: #fff;
+  cursor: pointer;
+}
+
+.backupFileInput::file-selector-button:hover {
+  border-color: #8af5ff;
+  box-shadow: 0 0 9px rgba(32,217,252,.72);
+}
+
+.compactHint {
+  margin: 6px 0;
+  color: var(--helpTextColor);
+  font-size: 12px;
+}
+
+.wizardFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 12px 0;
+  border-top: 1px solid var(--borderColor);
+}
+
+.footerCancel {
+  margin-right: auto;
+}
+
+.footerActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  max-width: 78%;
+}
+
+@media (max-width: 800px) {
+  .footerActions { max-width: 100%; width: 100%; justify-content: flex-start; }
+}
+
+/* Keep native radio-group keyboard and exclusive-selection semantics,
+   but present the same square checked appearance as native checkboxes. */
+.checkbox[type='radio'] {
+  margin: 0 7px 0 0;
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  width: var(--mv-checkbox-size);
+  height: var(--mv-checkbox-size);
+  border: 1px solid var(--checkboxIdleBorder);
+  border-radius: 3px;
+  background-color: var(--inputBackgroundColor);
+  color: var(--checkboxAccent);
+  cursor: pointer;
+}
+
+.checkbox[type='radio']:checked {
+  border-color: var(--checkboxAccent);
+  box-shadow: 0 0 5px var(--checkboxGlow);
+}
+
+.checkbox[type='radio']:checked::before {
+  width: 10px;
+  height: 6px;
+  border-bottom: 2px solid currentColor;
+  border-left: 2px solid currentColor;
+  content: '';
+  transform: translateY(-1px) rotate(-45deg);
+}
+
+.checkbox[type='radio']:focus-visible {
+  outline: 2px solid var(--checkboxAccent);
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  .checkbox[type='radio'] { appearance: auto; }
+  .checkbox[type='radio']::before { display: none; }
+}

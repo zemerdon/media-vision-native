@@ -1,0 +1,35 @@
+/* Back is the first accessible control in the modal header. */
+.headerContents {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-width: 0;
+}
+
+.headerBack {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  border-right: 1px solid var(--borderColor);
+  padding: 0 13px 0 0;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.labelContainer {
+  margin-bottom: 20px;
+}
+
+.label {
+  margin-bottom: 5px;
+  font-weight: bold;
+}
+
+.labelInputContainer {
+  width: 300px;
+}
+
+.rows {
+  margin-bottom: 100px;
+}
