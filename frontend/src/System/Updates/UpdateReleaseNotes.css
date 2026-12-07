@@ -1,0 +1,86 @@
+/* Safe, full-length, styled Markdown/HTML release notes in both Core UIs. */
+.container {
+  overflow-x: hidden;
+  overflow-y: auto;
+  margin: 7px 0;
+  max-height: min(52vh, 440px);
+  color: var(--textColor, #e7f4ff);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.heading {
+  margin: 13px 0 7px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--mv-heading-divider);
+  color: var(--mv-current-heading-color);
+  font-weight: var(--mv-heading-weight);
+  font-size: calc(var(--mv-current-heading-size) + var(--mv-heading-font-offset));
+}
+
+.notes {
+  margin: 6px 0 12px;
+  padding-left: 23px;
+  list-style: disc;
+}
+
+.notes li {
+  margin: 5px 0;
+  padding-left: 2px;
+}
+
+.paragraph {
+  margin: 6px 0 10px;
+}
+
+.container code {
+  overflow-wrap: anywhere;
+
+  color: var(--themeColor, #64d1ff);
+}
+
+/* A readable, curated overview with the source notes always one click away. */
+.summaryContainer {
+  margin: 14px 0 6px;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.highlights {
+  margin: 0;
+  padding: 0 0 0 24px;
+  list-style: disc outside;
+}
+
+.highlights li {
+  margin: 0 0 12px;
+  padding-left: 4px;
+  overflow-wrap: anywhere;
+}
+
+.highlights li:last-child {
+  margin-bottom: 8px;
+}
+
+.fullNotes {
+  margin-top: 15px;
+  padding-top: 12px;
+  border-top: 1px solid var(--borderColor, #2e536e);
+}
+
+.fullNotes > summary {
+  display: list-item;
+  color: var(--mv-current-heading-color);
+  font-weight: var(--mv-heading-weight);
+  font-size: calc(var(--mv-current-heading-size) + var(--mv-heading-font-offset));
+  cursor: pointer;
+}
+
+.fullNotesContent {
+  margin-top: 12px;
+}
+
+.fullNotesContent .container {
+  overflow-y: visible;
+  max-height: none;
+}

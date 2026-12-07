@@ -1,0 +1,80 @@
+/* Shared application typography. The font preference and layout density
+   are orthogonal; do not use page-specific heading sizes. */
+:root {
+  --mv-heading-page: 24px;
+  --mv-heading-section: 18px;
+  --mv-heading-subsection: 15px;
+  --mv-heading-label: 13px;
+  --mv-heading-help: 12px;
+  --mv-heading-spacing: 24px;
+  --mv-heading-font-offset: 0px;
+  --mv-heading-weight: 600;
+  --mv-label-weight: 500;
+  --mv-heading-divider: var(--themeColor);
+}
+
+:root[data-mv-density='compact'] {
+  --mv-heading-page: 22px;
+  --mv-heading-section: 17px;
+  --mv-heading-subsection: 14px;
+  --mv-heading-label: 12px;
+  --mv-heading-spacing: 16px;
+}
+
+:root[data-mv-density='ultraCompact'] {
+  --mv-heading-page: 20px;
+  --mv-heading-section: 16px;
+  --mv-heading-subsection: 13px;
+  --mv-heading-label: 12px;
+  --mv-heading-spacing: 12px;
+}
+
+:root[data-mv-font-size='small'] {
+  --mv-heading-font-offset: -1px;
+}
+
+:root[data-mv-font-size='large'] {
+  --mv-heading-font-offset: 2px;
+}
+
+h1, h2, h3, h4, h5, h6, [data-mv-heading] {
+  --mv-current-heading-size: var(--mv-heading-subsection);
+  --mv-current-heading-color: var(--textColor);
+  color: var(--mv-current-heading-color);
+  font-size: calc(var(--mv-current-heading-size) + var(--mv-heading-font-offset));
+  font-weight: var(--mv-heading-weight);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+h1, [data-mv-heading='page'] {
+  --mv-current-heading-size: var(--mv-heading-page);
+  --mv-current-heading-color: var(--themeColor);
+}
+
+h2, [data-mv-heading='section'] {
+  --mv-current-heading-size: var(--mv-heading-section);
+  --mv-current-heading-color: var(--themeColor);
+}
+
+[data-mv-heading='subsection'] {
+  --mv-current-heading-size: var(--mv-heading-subsection);
+  --mv-current-heading-color: var(--textColor);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  margin: 0 0 calc(var(--mv-heading-spacing) / 2);
+}
+
+[data-mv-heading='label'] {
+  --mv-current-heading-size: var(--mv-heading-label);
+  --mv-current-heading-color: var(--textColor);
+  font-weight: var(--mv-label-weight);
+}
+
+[data-mv-heading='help'] {
+  --mv-current-heading-size: var(--mv-heading-help);
+  --mv-current-heading-color: var(--helpTextColor);
+  font-weight: 400;
+  line-height: 1.5;
+}

@@ -1,0 +1,49 @@
+.checkButton {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+}
+
+.checkContainer {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--white);
+  border-radius: 50%;
+  background-color: var(--defaultColor);
+  color: var(--white);
+  line-height: 1;
+}
+
+.checkContainer > svg {
+  display: block;
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+}
+
+.selected {
+  border-color: var(--mediaVisionBlue);
+  background-color: var(--mediaVisionBlue);
+}
+
+.unselected {
+  background-color: var(--defaultColor);
+}
+
+.checkButton:hover .unselected {
+  border-color: var(--mediaVisionBlue);
+}
+
+.checkButton:hover .selected {
+  border-color: var(--white);
+}
