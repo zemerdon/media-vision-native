@@ -1,0 +1,35 @@
+/*
+ * Settings forms are horizontally centred as 760px boxes, but the visual
+ * label text occupies only the RIGHT part of a reserved 225px label column.
+ * This makes the visible text+fields look shifted toward the right side.
+ * Scope the correction to System settings and global UI presentation,
+ * with a separate visual-only correction for both manager indexer forms.
+ *
+ * At 1440/1648px the measured median visible asymmetry was:
+ * Backup 179px, Application 137.6px, UI 107.4px.
+ * Shift half that distance for balanced visible left/right whitespace.
+ * At the 1200px label-stack breakpoint it disappears, preserving the
+ * existing centred full-width mobile controls.
+ */
+
+@media (min-width: 1201px) {
+  .indexers > :global([class*=FormGroup-group]) {
+    position: relative;
+    left: -12px;
+  }
+
+  .backup fieldset > :global([class*=FormGroup-group]) {
+    position: relative;
+    left: clamp(-90px, calc(250px - 25vw), 0px);
+  }
+
+  .application fieldset > :global([class*=FormGroup-group]) {
+    position: relative;
+    left: clamp(-69px, calc(250px - 25vw), 0px);
+  }
+
+  .ui fieldset > :global([class*=FormGroup-group]) {
+    position: relative;
+    left: clamp(-54px, calc(250px - 25vw), 0px);
+  }
+}
