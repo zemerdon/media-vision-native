@@ -1,0 +1,21 @@
+[Unit]
+Description=Media Vision (native LXC)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=media-vision
+Group=media-vision
+WorkingDirectory=/opt/media-vision/app
+ExecStart=/usr/local/lib/media-vision/launch-native.sh
+# The app itself handles requested restarts (RunWithRestartCheck).
+# Do not respawn an intentional application shutdown.
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=60
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

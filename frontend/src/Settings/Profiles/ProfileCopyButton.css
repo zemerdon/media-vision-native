@@ -1,0 +1,96 @@
+.copyButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 24px;
+  margin: 0 2px;
+  padding: 0;
+  width: 24px;
+  height: 36px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--themeColor, #61c5ff);
+  cursor: pointer;
+}
+
+.copyButton:hover,
+.copyButton:focus-visible {
+  border: 0;
+  background: transparent;
+  color: var(--iconButtonHoverColor);
+}
+
+.copyButton:focus-visible {
+  outline: 2px solid var(--themeColor, #61c5ff);
+  outline-offset: 2px;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, .78);
+}
+
+.dialog {
+  overflow-y: auto;
+  padding: 22px;
+  max-height: 92vh;
+  width: min(100%, 620px);
+  border: 1px solid var(--themeColor, #57c9ff);
+  border-radius: 6px;
+  background: var(--cardBackgroundColor, #17263d);
+  color: var(--textColor);
+  text-align: left;
+}
+
+.dialog h2 {
+  margin: 0 0 12px;
+  font-size: calc(var(--mv-current-heading-size) + var(--mv-heading-font-offset));
+}
+
+.dialog p {
+  margin: 9px 0;
+  line-height: 1.5;
+}
+
+.field {
+  display: grid;
+  margin: 12px 0;
+  gap: 5px;
+}
+
+.field input {
+  padding: 9px;
+  width: 100%;
+  border: 1px solid var(--inputBorderColor);
+  background: var(--inputBackgroundColor);
+  color: var(--textColor);
+}
+
+.warning { color: var(--helpTextColor); }
+
+.error { color: var(--dangerColor); }
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+
+  margin-top: 20px;
+}
+
+.actions button {
+  padding: 8px 13px;
+  cursor: pointer;
+}
+
+.actions button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
