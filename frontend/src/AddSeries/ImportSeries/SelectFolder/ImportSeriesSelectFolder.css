@@ -1,0 +1,82 @@
+/* stylelint-disable declaration-block-single-line-max-declarations -- Compatibility with shared neon class and compact component rules. */
+.header {
+  margin: 10px auto 19px;
+  max-width: 920px;
+  color: var(--mv-current-heading-color);
+  text-align: center;
+  font-weight: var(--mv-heading-weight);
+  font-size: calc(var(--mv-current-heading-size) + var(--mv-heading-font-offset));
+}
+
+.tips {
+  margin: 0 auto 22px;
+  max-width: 920px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.tip {
+  font-size: $defaultFontSize;
+}
+
+.code {
+  font-size: 12px;
+  font-family: $monoSpaceFontFamily;
+}
+
+.recentFolders {
+  margin-top: 20px;
+}
+
+.startImport {
+  margin-top: 40px;
+  text-align: center;
+}
+
+.importButtonIcon {
+  margin-right: 8px;
+}
+
+.addErrorAlert {
+  composes: alert from '~Components/Alert.css';
+
+  margin: 20px 0;
+}
+
+/* Two independent import workflows: compact, equal-height cards on desktop. */
+.importActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+
+  align-items: stretch;
+  margin-bottom: 14px;
+}
+
+.importActions > section {
+  margin-bottom: 0;
+  min-width: 0;
+}
+
+@media (max-width: 850px) {
+  .importActions { grid-template-columns: minmax(0, 1fr); }
+}
+
+
+/* Keep both Series title tools beside the existing database import action.
+   Wrap on smaller viewports rather than squeezing or clipping either button. */
+.titleActions {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.titleActions > a {
+  flex: 1 1 190px;
+  margin-inline: 0;
+
+  min-width: 0;
+  max-width: 280px;
+}
+
+/* Copy remains above toolbar; action navigation lives in Library Tools. */
+.importActions > section {padding-bottom:0;border-bottom:0;}

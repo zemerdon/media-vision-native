@@ -1,0 +1,16 @@
+.title {
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--popoverTitleBorderColor);
+  background-color: var(--popoverTitleBackgroundColor);
+  font-size: calc(var(--mv-heading-subsection) + var(--mv-heading-font-offset));
+}
+
+.body {
+  overflow: auto;
+  padding: 10px;
+  background-color: var(--popoverBodyBackgroundColor);
+}
+
+.tooltipBody {
+  padding: 0;
+}

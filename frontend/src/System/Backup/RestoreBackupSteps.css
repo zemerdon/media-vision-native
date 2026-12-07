@@ -1,0 +1,35 @@
+/* Compact horizontal recovery stages, with automatic page reload. */
+.steps {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  margin: 12px 0 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--borderColor);
+  border-radius: 6px;
+  background: var(--inputBackgroundColor);
+}
+
+.step {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 4px 8px;
+  border-right: 1px solid var(--borderColor);
+  color: var(--textColor);
+  font-size: 0.95em;
+  line-height: 1.35;
+  gap: 5px;
+}
+
+.step:last-child {
+  border-right: 0;
+}
+
+.stepState {
+  display: inline-flex;
+  margin: 0;
+  color: var(--themeColor);
+}
