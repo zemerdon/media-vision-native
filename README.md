@@ -41,13 +41,13 @@ installer creates a **separate new LXC** and lets you select an unused VMID.
 management:
 
 ```bash
-bash -c "$(curl -fsSL https://github.com/zemerdon/media-vision-api-native/releases/latest/download/bootstrap-native.sh)"
+bash -c "$(curl -fsSL https://github.com/zemerdon/media-vision-api-native/releases/latest/download/mvapi.sh)"
 ```
 
 **2. Install Media Vision Core** — the Series and Movies application:
 
 ```bash
-bash -c "$(curl -fsSL https://github.com/zemerdon/media-vision-native/releases/latest/download/bootstrap-native.sh)"
+bash -c "$(curl -fsSL https://github.com/zemerdon/media-vision-native/releases/latest/download/media-vision.sh)"
 ```
 
 You can install **Core alone** if you aren't ready to configure the API. Its installer does not
@@ -118,6 +118,9 @@ release contains your private settings or media.
 
 ## Backups and migration
 
+When moving from Sonarr or Radarr, keep the existing managers and their backups intact until you have reviewed every imported library and independently verified both Media Vision managers. Do not allow both applications to manage the same downloads or rename the same media simultaneously. Folder-import suggestions are previews, not proof of identity; ambiguous results need manual review.
+
+
 Use **System → Backup** in Core to export a verified portable recovery ZIP. Core can include the
 main database/configuration, cached **MediaCover** artwork and persistent custom application data.
 This preserves the database records and separate Series/Movies operational settings but **does not**
@@ -140,7 +143,7 @@ media mounts.
 The public [Stable release](https://github.com/zemerdon/media-vision-native/releases/latest)
 provides:
 
-- `bootstrap-native.sh` — permanent Proxmox installer entry point.
+- `media-vision.sh` — permanent Proxmox installer entry point.
 - `media-vision-app-<version>-linux-x64.tar.gz` — native Core application.
 - `media-vision-native-proxmox-<version>.tar.gz` — versioned installer.
 - `release-manifest.json` — product, version, channel, source commit, SHA-256 and download metadata.
@@ -148,6 +151,10 @@ provides:
 The installer verifies the versioned archive against the matching manifest before creating the new
 guest. Release tags and public assets are versioned; old releases are preserved for rollback. The
 distribution repository does not mirror the private development source tree.
+
+## Privacy and security
+
+Core v1.5.69 does not send Media Vision usage telemetry. Core communicates with the metadata providers and other services configured for your installation; those services have their own privacy policies. Keep application access authenticated, protect API keys and backup archives, and do not expose the passwordless API administration port to the public internet.
 
 ## Troubleshooting
 
