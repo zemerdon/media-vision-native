@@ -1,0 +1,35 @@
+/* stylelint-disable declaration-block-single-line-max-declarations, selector-class-pattern -- Compatibility with shared neon class and compact component rules. */
+.releaseProfile {
+  composes: card from '~Components/Card.css';
+
+  width: 290px;
+}
+
+.enabled {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 5px;
+}
+
+.name {
+  @add-mixin truncate;
+
+  margin-bottom: 20px;
+  font-weight: 300;
+  font-size: 24px;
+}
+
+.label {
+  composes: label from '~Components/Label.css';
+
+  max-width: 100%;
+}
+
+/* Copy profile action pinned beside Exclusions heading in both managers. */
+.releaseProfile {position:relative;}
+
+.releaseProfile :global(.mv-profile-copy) {
+ position:absolute;top:7px;right:8px;z-index:2;margin:0;width:25px;height:25px;
+}
+
+.name {margin-bottom:18px;padding-right:28px;}

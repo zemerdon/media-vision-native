@@ -1,0 +1,4 @@
+.title {
+  margin-top: 10px;
+  font-size: calc(var(--mv-heading-subsection) + var(--mv-heading-font-offset));
+}
