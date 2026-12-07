@@ -1,0 +1,117 @@
+/* stylelint-disable */
+* {
+  box-sizing: border-box;
+}
+
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+*:focus {
+  outline: none;
+}
+/* stylelint-enable */
+
+html,
+body {
+  color: var(--textColor);
+  font-family: 'Roboto', 'open sans', 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif;
+}
+
+body {
+  font-size: var(--mv-ui-body-font-size);
+  line-height: 1.528571429; /* 20/14 */
+}
+
+/* Override normalize */
+
+button,
+input,
+optgroup,
+select,
+textarea {
+  margin: 0;
+  font-size: inherit;
+  font-family: inherit;
+  line-height: 1.528571429; /* 20/14 */
+}
+
+/* Better defaults for unordererd lists */
+
+ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+@media only screen and (min-device-width: 375px) and (max-device-width: 812px) {
+  input,
+  optgroup,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Native settings/tool checkboxes match the shared CheckInput appearance.
+   Retain native checked, disabled, keyboard and mixed-state semantics. */
+input[type='checkbox']:not([data-mv-custom-checkbox]) {
+  appearance: none;
+  display: inline-grid;
+  flex: 0 0 var(--mv-checkbox-size);
+  place-content: center;
+  vertical-align: middle;
+  width: var(--mv-checkbox-size);
+  height: var(--mv-checkbox-size);
+  margin: 0;
+  border: 1px solid var(--checkboxIdleBorder);
+  border-radius: 3px;
+  background-color: var(--inputBackgroundColor);
+  color: var(--checkboxAccent);
+  cursor: pointer;
+}
+
+input[type='checkbox']:not([data-mv-custom-checkbox]):checked,
+input[type='checkbox']:not([data-mv-custom-checkbox]):indeterminate {
+  border-color: var(--checkboxAccent);
+  box-shadow: 0 0 5px var(--checkboxGlow);
+}
+
+input[type='checkbox']:not([data-mv-custom-checkbox]):checked::before {
+  width: 10px;
+  height: 6px;
+  border-bottom: 2px solid currentColor;
+  border-left: 2px solid currentColor;
+  content: '';
+  transform: translateY(-1px) rotate(-45deg);
+}
+
+input[type='checkbox']:not([data-mv-custom-checkbox]):indeterminate::before {
+  width: 10px;
+  height: 2px;
+  background-color: currentColor;
+  content: '';
+}
+
+input[type='checkbox']:not([data-mv-custom-checkbox]):focus-visible {
+  outline: 2px solid var(--checkboxAccent);
+  outline-offset: 2px;
+}
+
+input[type='checkbox']:not([data-mv-custom-checkbox]):disabled {
+  border-color: var(--checkboxIdleBorder);
+  color: var(--disabledColor);
+  box-shadow: none;
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+@media (forced-colors: active) {
+  input[type='checkbox']:not([data-mv-custom-checkbox]) {
+    appearance: auto;
+  }
+
+  input[type='checkbox']:not([data-mv-custom-checkbox])::before {
+    display: none;
+  }
+}

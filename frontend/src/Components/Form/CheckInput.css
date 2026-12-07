@@ -1,0 +1,89 @@
+.container {
+  position: relative;
+  display: flex;
+  flex: 1 1 65%;
+  align-items: center;
+  user-select: none;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0;
+  min-height: var(--mv-checkbox-size);
+  font-weight: normal;
+  cursor: pointer;
+}
+
+.checkbox {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  pointer-events: none;
+
+  &:global(.isDisabled) {
+    cursor: not-allowed;
+  }
+}
+
+.input {
+  display: inline-flex;
+  flex: 0 0 var(--mv-checkbox-size);
+  align-items: center;
+  justify-content: center;
+  margin-top: 0;
+  margin-right: 5px;
+  width: var(--mv-checkbox-size);
+  height: var(--mv-checkbox-size);
+  border: 1px solid var(--checkboxIdleBorder);
+  border-radius: 3px;
+  background-color: var(--inputBackgroundColor);
+  color: var(--checkboxAccent);
+  line-height: 1;
+}
+
+.checkbox:focus-visible + .input {
+  outline: 2px solid var(--checkboxAccent);
+  outline-offset: 2px;
+}
+
+.primary,
+.danger,
+.success,
+.warning,
+.isIndeterminate {
+  border-color: var(--check-accent, var(--checkboxAccent));
+  color: var(--check-accent, var(--checkboxAccent));
+  box-shadow: 0 0 5px var(--check-accent, var(--checkboxGlow));
+}
+
+.danger {
+  --check-accent: var(--dangerColor);
+}
+
+.success {
+  --check-accent: var(--successColor);
+}
+
+.warning {
+  --check-accent: var(--warningColor);
+}
+
+.isNotChecked {
+  color: var(--checkboxAccent);
+}
+
+.helpText {
+  composes: helpText from '~Components/Form/FormInputHelpText.css';
+
+  margin-top: 0;
+  margin-left: 5px;
+}
+
+.isDisabled {
+  border-color: var(--checkboxIdleBorder);
+  color: var(--disabledColor);
+  box-shadow: none;
+  opacity: .55;
+  cursor: not-allowed;
+}
