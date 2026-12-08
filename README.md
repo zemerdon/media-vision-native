@@ -20,8 +20,8 @@ history](https://github.com/zemerdon/media-vision-native/releases)
 > **Two independent products.** Media Vision Core (this repository) and Media Vision API have
 > **separate installers, data, configurations, updates and backups**. You can install Core before
 > configuring the API, but for a complete new setup, installing the API first is convenient. This
-> repository distributes **public, versioned native binaries and installers**; application source is
-> maintained separately.
+> repository distributes **public, versioned native binaries and installers** with
+> [corresponding Core source for every release](SOURCE.md).
 
 ## What you get
 
