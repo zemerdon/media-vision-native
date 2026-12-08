@@ -1,5 +1,7 @@
 # Media Vision
 
+<p align="center"><img src="assets/logo.png" width="220" alt="Media Vision"></p>
+
 **One native application. Two independent media managers: Series and Movies.**
 
 Media Vision is a self-hosted media management application for **TV series and movies**. Its Series
@@ -31,6 +33,14 @@ history](https://github.com/zemerdon/media-vision-native/releases)
 | Maintenance | System status, updates, health information, and Core-only backup/restore |
 | Optional integration | Connect to the separately installed Media Vision API for metadata services |
 | Deployment | Debian 13 native Proxmox LXC; self-contained Linux x64 releases |
+
+## Independent Series and Movies interfaces
+
+Actual Media Vision screens captured from a clean isolated installation; no private media or credentials are shown.
+
+![Series media management settings](assets/series-settings.png)
+
+![Movies media management settings](assets/movie-settings.png)
 
 ## Quick installation — both one-liners
 
@@ -156,6 +166,10 @@ distribution repository does not mirror the private development source tree.
 
 Core v1.5.69 does not send Media Vision usage telemetry. Core communicates with the metadata providers and other services configured for your installation; those services have their own privacy policies. Keep application access authenticated, protect API keys and backup archives, and do not expose the passwordless API administration port to the public internet.
 
+## Support
+
+Ask questions, share feedback or report reproducible problems in [Media Vision Discussions](https://github.com/zemerdon/media-vision-native/discussions). Do not post API keys, passwords, private media paths or backup databases. Security-sensitive reports should use the repository’s private vulnerability reporting option.
+
 ## Troubleshooting
 
 | Symptom | Check |
@@ -176,3 +190,5 @@ Core v1.5.69 does not send Media Vision usage telemetry. Core communicates with 
 
 *Media Vision and Media Vision API are separate products. This is the public Core release
 repository, not a copy of the private application source or an installer for Sonarr/Radarr.*
+
+Core includes GPL-licensed upstream code; see [LICENSE.md](LICENSE.md) and [COPYRIGHT.md](COPYRIGHT.md).
